@@ -12,11 +12,14 @@ dependencies {
 
     // use to read args
     testImplementation 'com.tngtech.archunit:archunit-junit5:1.3.0'
+    //jopt-simple
+    implementation 'net.sf.jopt-simple:jopt-simple:6.0-alpha-3'
+    implementation 'org.mnode.ical4j:ical4j:4.0.4'
 }
 
 application {
     // Define the main class for the application.
-    mainClass = 'org.helmo.example.app.Program'
+    mainClass = 'org.helmo.mma.admin.app.Program'
 }
 
 tasks.register('aggregatePmdReports', AggregatePmdReportsTask) {
