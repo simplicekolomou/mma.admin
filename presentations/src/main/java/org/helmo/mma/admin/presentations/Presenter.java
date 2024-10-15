@@ -1,12 +1,16 @@
 package org.helmo.mma.admin.presentations;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.helmo.mma.admin.domains.Slot;
-import org.helmo.mma.admin.domains.services.IPresenter;
 import org.helmo.mma.admin.domains.services.IWoringDaySlot;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
 import java.time.LocalDate;
 import java.util.*;
-import java.util.concurrent.atomic.LongAccumulator;
+import java.util.regex.Pattern;
 
 /**
  * This manages data presentation
@@ -14,6 +18,7 @@ import java.util.concurrent.atomic.LongAccumulator;
 public class Presenter {
     private IWoringDaySlot woringDaySlot;
     private StringBuilder grid;
+    private static final Logger LOGGER = LogManager.getLogger();
     /**
      * Constructor
      * @param slots : the slots for today
@@ -89,19 +94,56 @@ public class Presenter {
             }
         }
     }
+    //TODO méthode à déplacer vers le repo
     public void dateAvailabilities(LocalDate date){
         System.out.println("Je suis appélé");
     }
 
-    public void requestManager(){
+    /**
+     * This method manages all the user's request
+     * @param choix : the user's choise
+     */
+    public void requestManager(int choix){
+        if(choix == 1){
+            setDate();
+        }else {
+            System.out.println("Fin du programme!");
+        }
+    }
 
+    public void setDate() {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(System.in))) {
+            System.out.println("Encoder la date pour laquelle vous voulez connaitre les disponibilites (YYYY-MM-DD) : ");
+            String date = reader.readLine();
+            while (!isValidDate(date)) {
+                System.out.println("Encoder une date valide! (YYYY-MM-DD) : ");
+                date = reader.readLine();
+            }
+            dateAvailabilities(formatedDate(date));
+        }catch (IOException e) {
+            LOGGER.error("Erreur : Vous devez saisir un entier.");
+            e.printStackTrace();
+        }
+    }
+
+    private LocalDate formatedDate(String date){
+        String [] valeurs = date.split("-");
+        int year = Integer.parseInt(valeurs[0].trim());
+        int month = Integer.parseInt(valeurs[1].trim());
+        int day = Integer.parseInt(valeurs[2].trim());
+        return LocalDate.of(year, month, day);
+    }
+
+    private boolean isValidDate(String date) {
+        String regEx = "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$";
+        Pattern pattern = Pattern.compile(regEx);
+        return pattern.matcher(date).matches();
     }
 
     public LocalDate getDate(){
         return woringDaySlot.getDate();
     }
     public StringBuilder getWorkingGrid() {
-
         return grid;
     }
 }

@@ -46,28 +46,7 @@ public class View implements IView {
                 sc.next();
             }
         } while (choix != 1 && choix != 2);
-        sc.close();
-        if(choix == 1){
-            setDate();
-        }else{
-            System.out.println("Fin du programme!");
-        }
-        sc.close();
-    }
-
-    public void setDate() {
-        Scanner sc = new Scanner(System.in);
-        String regEx = "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$";
-        Pattern pattern = Pattern.compile(regEx);
-        String date = "";
-        boolean isValid = false;
-        System.out.print("Encoder la date pour laquelle vous voulez connaitre les disponibilités (format YYYY-MM-DD) : ");
-        try(BufferedReader reader = new BufferedReader(new InputStreamReader(System.in))){
-            date = reader.readLine();
-            System.out.println(date);
-        }catch (IOException e){
-            e.printStackTrace();
-        }
+        presenter.requestManager(choix);
     }
     @Override
     public void displayGrid() {

@@ -5,27 +5,33 @@ package org.helmo.mma.admin.domains;
 
 import java.sql.Time;
 import java.time.LocalDate;
+import java.time.LocalTime;
 
 public class Reservation {
     private String idSalle;
     private String userMatricule;
     private LocalDate date;
-    private Time beginTime;
-    private Time endTime;
+    private LocalTime beginTime;
+    private LocalTime endTime;
     private String description;
     private int nombrePersonne;
     /*
     *Constructeur
      */
-    public Reservation(String id, String matricule, LocalDate d, Time begin, Time end, String desc, int nbPersonne){
-        idSalle = id;
-        userMatricule = matricule;
-        date = d;
-        beginTime = begin;
-        endTime = end;
-        description = desc;
-        nombrePersonne = nbPersonne;
+    public Reservation(String id, String matricule, LocalDate date, LocalTime begin, LocalTime end, String description, int nbPersonne){
+        this.idSalle = id;
+        this.userMatricule = matricule;
+        this.date = date;
+        this.beginTime = begin;
+        this.endTime = end;
+        this.description = description;
+        this.nombrePersonne = nbPersonne;
     }
+
+    /**
+     *
+     * @return
+     */
 
     public String getIdSalle() {
         return idSalle;
@@ -39,11 +45,11 @@ public class Reservation {
         return date;
     }
 
-    public Time getBeginTime() {
+    public LocalTime getBeginTime() {
         return beginTime;
     }
 
-    public Time getEndTime() {
+    public LocalTime getEndTime() {
         return endTime;
     }
 

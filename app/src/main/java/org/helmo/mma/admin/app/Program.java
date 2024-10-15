@@ -4,14 +4,18 @@
 package org.helmo.mma.admin.app;
 
 
+import joptsimple.OptionException;
 import joptsimple.OptionParser;
 import joptsimple.OptionSet;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.helmo.mma.admin.domains.AllRooms;
+import org.helmo.mma.admin.domains.Event;
 import org.helmo.mma.admin.domains.WorkingDaySlots;
+import org.helmo.mma.admin.domains.services.ICalendarRepository;
 import org.helmo.mma.admin.domains.services.IRoomRepository;
 import org.helmo.mma.admin.domains.services.IWoringDaySlot;
+import org.helmo.mma.admin.infrastructures.CalendarRepository;
 import org.helmo.mma.admin.infrastructures.RoomRepository;
 import org.helmo.mma.admin.infrastructures.exceptions.InvalidPathException;
 import org.helmo.mma.admin.presentations.Presenter;
@@ -23,6 +27,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
 
 /**
  * The main program, which manages the creation of all application objects
@@ -30,50 +36,59 @@ import java.time.LocalDate;
 public class Program {
     private static final Logger LOGGER = LogManager.getLogger();
     public static void main(String[] args) throws IOException {
-        //Argument parser declaration
-        OptionParser parser = new OptionParser();
-        parser.accepts("dir")
-            .withRequiredArg()
-            .ofType(String.class)
-            .describedAs("directory path");
+        try{
+            //Argument parser declaration
+            OptionParser parser = new OptionParser();
+            parser.accepts("dir")
+                    .withRequiredArg()
+                    .ofType(String.class)
+                    .describedAs("directory path");
 
-        OptionSet options = parser.parse(args);
-
-        //The file paht recovery
-        String directoryPath = (String) options.valueOf("dir");
-
-        //Checking arguments
-        if (options.has("dir")) {
+            OptionSet options = parser.parse(args);
+            //Checking if dir argument is provided
+            if (!options.has("dir")) {
+                System.err.println("argument requis dir manquant ou incorrect");
+                return;
+            }
+            // Retrieve directory path
+            String directoryPath = (String) options.valueOf("dir");
             //Path to ical file
-            String icalFilePath = String.valueOf(Paths.get(directoryPath, "clendar.ics"));
-            Path icalFile = Paths.get(icalFilePath);
+            String calendarFilePath = String.valueOf(Paths.get(directoryPath, "clendar.ics"));
+            Path calendarFile = Paths.get(calendarFilePath);
 
             //iCal file creation
-            if(!Files.exists(icalFile)){
+            if(!Files.exists(calendarFile)){
                 System.out.println("Fichier inexistant!");
-                File file = new File(icalFilePath);
+                File file = new File(calendarFilePath);
                 if(!file.createNewFile()){
                     LOGGER.warn("Problème lors de la création du fichier .ics");
                 }
             }
             IRoomRepository roomsRepo = null;
+            ICalendarRepository calendarRepo = null;
             String roomsFile = String.valueOf(Paths.get(directoryPath, "rooms.csv"));
             String usersFile = String.valueOf(Paths.get(directoryPath, "users.csv"));
             try{
                 roomsRepo = new RoomRepository(roomsFile);
+                calendarRepo = new CalendarRepository(calendarFilePath);
             }catch (InvalidPathException e){
                 e.printStackTrace();
             }
-            if(roomsRepo != null){
+            if(roomsRepo != null && calendarRepo != null){
+                System.out.println("\u274C");
                 roomsRepo.loadRooms();
                 AllRooms allRooms = new AllRooms(roomsRepo);
-                IWoringDaySlot workingDaySlots = new WorkingDaySlots(LocalDate.now(), allRooms.getRooms());
+                List<Event> events = calendarRepo.loadEventsForToday();
+                IWoringDaySlot workingDaySlots = new WorkingDaySlots(LocalDate.now(), allRooms.getRooms(), events);
                 Presenter presenter = new Presenter(workingDaySlots);
                 View view = new View(presenter);
-               view.displayGrid();
-               view.menu();
+                view.displayGrid();
+                view.menu();
             }
-        }else {
+            /*if(calendarRepo != null){
+                calendarRepo.loadEventsForToday();
+            }*/
+        }catch (OptionException e){
             System.out.println("argument requis dir manquant ou incorrect");
         }
     }

@@ -14,15 +14,19 @@ public class WorkingDaySlots implements IWoringDaySlot {
     private LocalDate date;
     private final List<Room> rooms;
     private final List<Slot> slots;
+    private final List<Event> events;
 
     /**
      * Constructor
-     * @param date : the date for which availability is displayed
-     * @param rooms : the list of rooms
+     *
+     * @param date   : the date for which availability is displayed
+     * @param rooms  : the rooms list
+     * @param events : the events list
      */
-    public WorkingDaySlots(LocalDate date, List<Room> rooms){
+    public WorkingDaySlots(LocalDate date, List<Room> rooms, List<Event> events){
         this.date = date;
         this.rooms = rooms;
+        this.events = events;
         this.slots = new ArrayList<>();
         generateSlots();
     }
@@ -40,16 +44,29 @@ public class WorkingDaySlots implements IWoringDaySlot {
             timeRow.add(formattedSlot);
         }
         availabilityGrid.add(timeRow);
-        buildRoomsAvailabilities(availabilityGrid, date);
+        buildRoomsAvailabilities(availabilityGrid, date, events);
         return availabilityGrid;
     }
 
-    private void buildRoomsAvailabilities(List<List<String>> availabilityGrid, LocalDate date) {
+    private void buildRoomsAvailabilities(List<List<String>> availabilityGrid, LocalDate date, List<Event> events) {
         for (Room room : rooms) {
             List<String> roomAvailability = new ArrayList<>();
             roomAvailability.add(room.getId());
-            for (int i = 0; i < slots.size(); i++) {
-                roomAvailability.add(" ");//TODO vérifier si la salle est occupée X(\u274C) et espace sinon
+            for (Slot slot : slots) {
+                boolean isOccupied = events.stream().anyMatch(event ->
+                        event.beginDate().equals(date) && event.idRoom().equals(room.getId()) &&
+                                (slot.begin().equals(event.beginTime())));// || slot.end().equals(event.endTime()
+
+                if (isOccupied) {
+                    roomAvailability.add("  X  ");
+                } else {
+                    roomAvailability.add(" ");
+                }
+                /*if (events.contains() && events.contains(slot.end())) {
+                    roomAvailability.add("❌");//TODO vérifier si la salle est occupée X(\u274C) et espace sinon
+                } else {
+                    roomAvailability.add(" ");
+                }*/
             }
             availabilityGrid.add(roomAvailability);
         }

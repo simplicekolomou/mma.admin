@@ -24,7 +24,7 @@ public class RoomRepository implements IRoomRepository {
     * Constructor
      */
     public RoomRepository(String filePath) throws InvalidPathException {
-        if (filePath != null){
+        if (filePath != null && !filePath.isEmpty() && !filePath.isBlank()){
             path = filePath;
         }else {
             LOGGER.warn("argument requis dir manquant ou incorrect");

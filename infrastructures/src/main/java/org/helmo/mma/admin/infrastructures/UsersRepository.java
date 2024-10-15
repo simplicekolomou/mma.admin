@@ -2,7 +2,6 @@ package org.helmo.mma.admin.infrastructures;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.helmo.mma.admin.domains.Room;
 import org.helmo.mma.admin.domains.User;
 import org.helmo.mma.admin.domains.services.IUsersRepository;
 import org.helmo.mma.admin.infrastructures.exceptions.InvalidPathException;
@@ -19,7 +18,7 @@ public class UsersRepository implements IUsersRepository {
     private String path;
     private List<User> users = new ArrayList<>();
     public UsersRepository(String filePath) throws InvalidPathException {
-        if (filePath != null){
+        if (filePath != null && !filePath.isEmpty() && !filePath.isBlank()){
             path = filePath;
         }else {
             LOGGER.warn("argument requis dir manquant ou incorrect");
