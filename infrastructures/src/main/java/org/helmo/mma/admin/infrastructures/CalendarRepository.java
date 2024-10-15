@@ -4,28 +4,26 @@ import net.fortuna.ical4j.data.CalendarBuilder;
 import net.fortuna.ical4j.data.CalendarOutputter;
 import net.fortuna.ical4j.data.ParserException;
 import net.fortuna.ical4j.model.Calendar;
-import net.fortuna.ical4j.model.Component;
 import net.fortuna.ical4j.model.Property;
 import net.fortuna.ical4j.model.component.VEvent;
 import net.fortuna.ical4j.model.property.*;
 
 import java.io.IOException;
 
-
-
+import net.fortuna.ical4j.model.property.immutable.ImmutableVersion;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.helmo.mma.admin.domains.Event;
 import org.helmo.mma.admin.domains.services.ICalendarRepository;
 import org.helmo.mma.admin.infrastructures.exceptions.InvalidPathException;
 
-import java.io.*;
+
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.time.temporal.Temporal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -36,7 +34,12 @@ import java.util.List;
 public class CalendarRepository implements ICalendarRepository {
     private static final Logger LOGGER = LogManager.getLogger();
     private String path;
-    private List<Event> events = new ArrayList<>();
+
+    public Calendar getCalendar() {
+        return calendar;
+    }
+
+    private List<Event> todayEvents = new ArrayList<>();
     private Calendar calendar;
 
     public CalendarRepository(String filePath) throws InvalidPathException {
@@ -52,13 +55,16 @@ public class CalendarRepository implements ICalendarRepository {
     private void initCalendar(){
         calendar = new Calendar();
         calendar.add(new ProdId("-//mma//iCal4j 1.0//EN"));
-        calendar.add(new Version("2.0", "4.0"));
+        calendar.add(new ImmutableVersion("2.0"));
         calendar.add(new CalScale(CalScale.VALUE_GREGORIAN));
     }
+
+    public List<Event> getTodayEvents() {
+        return todayEvents;
+    }
+
     @Override
-    public List<Event> loadEventsForToday() {
-        List<Event> todayEvents = new ArrayList<>();
-        LocalDate today = LocalDate.now();
+    public List<Event> loadEventsForToday(LocalDate today) {
         findTodayEvents(today, todayEvents);
         return todayEvents;
     }
@@ -66,7 +72,7 @@ public class CalendarRepository implements ICalendarRepository {
     private void findTodayEvents(LocalDate today, List<Event> todayEvents) {
         try(var input = Files.newInputStream(Path.of(path))){
             CalendarBuilder builder = new CalendarBuilder();
-            Calendar calendar = builder.build(input);
+            calendar = builder.build(input);
             for (Object o : calendar.getComponents()) {
                 if (o instanceof VEvent) {
                     VEvent vEvent = (VEvent) o;
@@ -111,18 +117,6 @@ public class CalendarRepository implements ICalendarRepository {
         return LocalTime.of(hour, mn);
     }
 
-    /*private Event eventFormater(Component component){
-        Event event = null;
-        List<Property> properties = new ArrayList<>(component.getProperties());
-        String idRoom = properties.get(7).getValue();
-        String matricule = properties.get(7).getValue();
-        String email = properties.get(2).getValue();
-        //LocalDate beginDate, LocalDate endDate, LocalTime beginTime, LocalTime endTime, String description, String summary
-        //LocalDate begin = dateFormatter(properties.indexOf(properties.));
-        System.out.println(email);
-        return event;
-    }*/
-
     private LocalDate dateFormatter(String date) {
         String [] valeurs = date.split("T");
         int year = Integer.parseInt(valeurs[0].trim().substring(0, 4));
@@ -139,18 +133,36 @@ public class CalendarRepository implements ICalendarRepository {
 
     @Override
     public void addEvent(Event event) {
+        loadCalendar();
         VEvent vEvent = createEvent(event);
-        writeEventToCalendar(calendar, vEvent);
+        calendar.add(vEvent);
+        saveCalendar(vEvent);
     }
 
-    private void writeEventToCalendar(Calendar calendar, VEvent vEvent){
-        calendar.add(vEvent);
-        try(var ouput = Files.newOutputStream(Path.of(path))){
+    private void loadCalendar(){
+        try (var input = Files.newInputStream(Path.of(path))) {
+            CalendarBuilder builder = new CalendarBuilder();
+            calendar = builder.build(input);
+        }catch (IOException | ParserException e){
+            e.printStackTrace();
+        }
+    }
+
+    private void saveCalendar(VEvent vEvent){
+        try (var output = Files.newOutputStream(Path.of(path), StandardOpenOption.CREATE)) {
+            CalendarOutputter outputter = new CalendarOutputter();
+            outputter.output(calendar, output);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        /*calendar.add(vEvent);
+        System.out.println(calendar);
+        try(var ouput = Files.newOutputStream(Path.of(path), StandardOpenOption.APPEND)){
             CalendarOutputter outputter = new CalendarOutputter();
             outputter.output(calendar, ouput);
         }catch (IOException e){
             e.printStackTrace();
-        }
+        }*/
     }
 
     private VEvent createEvent(Event event) {

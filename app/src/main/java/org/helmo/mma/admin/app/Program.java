@@ -27,7 +27,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.List;
 
 /**
@@ -53,7 +52,7 @@ public class Program {
             // Retrieve directory path
             String directoryPath = (String) options.valueOf("dir");
             //Path to ical file
-            String calendarFilePath = String.valueOf(Paths.get(directoryPath, "clendar.ics"));
+            String calendarFilePath = String.valueOf(Paths.get(directoryPath, "calendar.ics"));
             Path calendarFile = Paths.get(calendarFilePath);
 
             //iCal file creation
@@ -75,12 +74,14 @@ public class Program {
                 e.printStackTrace();
             }
             if(roomsRepo != null && calendarRepo != null){
-                System.out.println("\u274C");
                 roomsRepo.loadRooms();
                 AllRooms allRooms = new AllRooms(roomsRepo);
-                List<Event> events = calendarRepo.loadEventsForToday();
+                List<Event> events = calendarRepo.loadEventsForToday(LocalDate.now());
+                for(Event event : events){
+                    System.out.println(event);
+                }
                 IWoringDaySlot workingDaySlots = new WorkingDaySlots(LocalDate.now(), allRooms.getRooms(), events);
-                Presenter presenter = new Presenter(workingDaySlots);
+                Presenter presenter = new Presenter(workingDaySlots, calendarRepo);
                 View view = new View(presenter);
                 view.displayGrid();
                 view.menu();

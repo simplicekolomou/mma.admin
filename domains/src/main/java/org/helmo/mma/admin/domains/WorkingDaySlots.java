@@ -48,14 +48,14 @@ public class WorkingDaySlots implements IWoringDaySlot {
         return availabilityGrid;
     }
 
-    private void buildRoomsAvailabilities(List<List<String>> availabilityGrid, LocalDate date, List<Event> events) {
+    public void buildRoomsAvailabilities(List<List<String>> availabilityGrid, LocalDate date, List<Event> events) {
         for (Room room : rooms) {
             List<String> roomAvailability = new ArrayList<>();
             roomAvailability.add(room.getId());
             for (Slot slot : slots) {
                 boolean isOccupied = events.stream().anyMatch(event ->
                         event.beginDate().equals(date) && event.idRoom().equals(room.getId()) &&
-                                (slot.begin().equals(event.beginTime())));// || slot.end().equals(event.endTime()
+                                (slot.begin().equals(event.beginTime()))); //|| slot.end().equals(event.endTime())
 
                 if (isOccupied) {
                     roomAvailability.add("  X  ");
@@ -63,7 +63,7 @@ public class WorkingDaySlots implements IWoringDaySlot {
                     roomAvailability.add(" ");
                 }
                 /*if (events.contains() && events.contains(slot.end())) {
-                    roomAvailability.add("❌");//TODO vérifier si la salle est occupée X(\u274C) et espace sinon
+                    roomAvailability.add("\u274C");//TODO vérifier si la salle est occupée X(\u274C) et espace sinon
                 } else {
                     roomAvailability.add(" ");
                 }*/

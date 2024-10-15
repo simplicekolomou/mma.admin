@@ -2,7 +2,9 @@ package org.helmo.mma.admin.presentations;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.helmo.mma.admin.domains.Event;
 import org.helmo.mma.admin.domains.Slot;
+import org.helmo.mma.admin.domains.services.ICalendarRepository;
 import org.helmo.mma.admin.domains.services.IWoringDaySlot;
 
 import java.io.BufferedReader;
@@ -17,14 +19,16 @@ import java.util.regex.Pattern;
  */
 public class Presenter {
     private IWoringDaySlot woringDaySlot;
+    private ICalendarRepository calendar;
     private StringBuilder grid;
     private static final Logger LOGGER = LogManager.getLogger();
     /**
      * Constructor
      * @param slots : the slots for today
      */
-    public Presenter(IWoringDaySlot slots){
+    public Presenter(IWoringDaySlot slots, ICalendarRepository calendar){
         this.woringDaySlot = slots;
+        this.calendar = calendar;
     }
 
     public List<Slot> findAvailableRoomsForMeeting(int duration, int numberOfPeople){
@@ -58,7 +62,12 @@ public class Presenter {
             for (int i = 0; i < row.size(); i++) {
                 String cell = row.get(i);
 
-                // Ajouter la cellule avec padding (espaces à droite) pour atteindre la largeur maximale de la colonne
+                // Ajouter des espaces là ou il y a des heures avec minutes non nulles
+                if (cell.matches("\\d{1,2}h\\d{2}")) {
+                    cell = "  ";
+                }
+
+                // Ajouter la cellule avec padding à droite pour atteindre la largeur maximale de la colonne
                 formattedGrid.append(padRight(cell, maxColumnWidths[i]));
 
                 // Ajouter le séparateur de colonnes, sauf après la dernière colonne
@@ -83,7 +92,8 @@ public class Presenter {
     }
 
     private String padRight(String text, int length) {
-        return String.format("%-" + length + "s", text); // Ajouter des espaces à droite pour atteindre la longueur spécifiée
+        // Ajouter des espaces à droite pour atteindre la longueur spécifiée
+        return String.format("%-" + length + "s", text);
     }
 
     private void computColumnMaxLength(List<List<String>> grid, int[] maxColumnWidths) {
@@ -95,8 +105,9 @@ public class Presenter {
         }
     }
     //TODO méthode à déplacer vers le repo
-    public void dateAvailabilities(LocalDate date){
-        System.out.println("Je suis appélé");
+    public void dateAvailabilities(LocalDate date) throws IOException {
+        woringDaySlot.buildRoomsAvailabilities(woringDaySlot.buildSlotsGrid(), date, calendar.loadEventsForToday(date));
+        prepareGrid();
     }
 
     /**
