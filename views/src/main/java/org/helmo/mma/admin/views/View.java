@@ -21,7 +21,8 @@ public class View implements IView {
         Scanner sc = new Scanner(System.in);
         System.out.println("1. Disponibilité pour une autre date");
         System.out.println("2. Encoder une reservation");
-        System.out.println("3. Quitter");
+        System.out.println("3. Consulter une reservation");
+        System.out.println("4. Quitter");
         System.out.print("Votre choix : ");
         while(true){
             if(sc.hasNextInt()){
@@ -31,5 +32,9 @@ public class View implements IView {
                 sc.next();
             }
         }
+    }
+    @Override
+    public void displayEvent(StringBuilder event){
+        System.out.println(event);
     }
 }

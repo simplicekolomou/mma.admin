@@ -1,5 +1,6 @@
 package org.helmo.mma.admin.domains;
 
+import org.helmo.mma.admin.domains.dto.EventMapper;
 import org.helmo.mma.admin.domains.entities.Event;
 import org.helmo.mma.admin.domains.entities.Room;
 import org.helmo.mma.admin.domains.entities.User;
@@ -10,7 +11,6 @@ import org.helmo.mma.admin.domains.exceptions.OutOfCapacityException;
 import org.helmo.mma.admin.domains.services.ICalendar;
 import org.helmo.mma.admin.domains.services.ICalendarRepository;
 
-import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Map;
 
@@ -90,7 +90,7 @@ public class ReservationRequest {
     }
 
     public void addReservation(Reservation reservation) {
-        EventMapper eventMapper = new EventMapper(users);
+        EventMapper eventMapper = new EventMapper(users, rooms);
         Event event = eventMapper.reservationToEvent(reservation);
         calendarRepo.addEvent(event);
     }

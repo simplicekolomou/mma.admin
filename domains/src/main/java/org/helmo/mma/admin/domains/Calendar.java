@@ -58,6 +58,11 @@ public class Calendar implements org.helmo.mma.admin.domains.services.ICalendar 
         return false;
     }
 
+    @Override
+    public Event checkReservation(LocalDate date, String idRoom, Slot slot){
+        return repository.getEvent(date, idRoom, slot);
+    }
+
    @Override
    public List<Slot> getSlots(){
         return new ArrayList<>(workingDaySlot.generateSlots());

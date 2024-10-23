@@ -10,6 +10,20 @@ import java.util.Objects;
 
 public record Event(String idRoom, String email, String name, String matricule, LocalDate date, Slot slot, String description, String summary) {
     @Override
+    public String toString() {
+        return "Event{" +
+                "idRoom='" + idRoom + '\'' +
+                ", email='" + email + '\'' +
+                ", name='" + name + '\'' +
+                ", matricule='" + matricule + '\'' +
+                ", date=" + date +
+                ", slot=" + slot +
+                ", description='" + description + '\'' +
+                ", summary='" + summary + '\'' +
+                '}';
+    }
+
+    @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;

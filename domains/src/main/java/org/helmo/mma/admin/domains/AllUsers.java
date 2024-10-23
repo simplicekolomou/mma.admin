@@ -31,10 +31,10 @@ public class AllUsers {
         return null;
     }
 
-    public String getUserName(String matricule){
+    public User getUserByMatricule(String matricule){
         for(User user:users){
             if(user.matricule().equals(matricule)){
-                return user.name();
+                return user;
             }
         }
         return null;

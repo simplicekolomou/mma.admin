@@ -7,4 +7,5 @@ public interface IView {
     void displayGrid(StringBuilder grid, String date);
     int menu();
     //void encodeReservation();
+    void displayEvent(StringBuilder event);
 }

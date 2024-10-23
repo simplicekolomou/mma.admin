@@ -10,9 +10,11 @@ import joptsimple.OptionSet;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.helmo.mma.admin.domains.*;
+import org.helmo.mma.admin.domains.dto.EventMapper;
 import org.helmo.mma.admin.domains.entities.Event;
 import org.helmo.mma.admin.domains.entities.Room;
 import org.helmo.mma.admin.domains.entities.User;
+import org.helmo.mma.admin.domains.services.DTO;
 import org.helmo.mma.admin.domains.services.ICSVRepository;
 import org.helmo.mma.admin.domains.services.ICalendar;
 import org.helmo.mma.admin.domains.services.ICalendarRepository;
@@ -76,17 +78,18 @@ public class Program {
             if(roomsRepo != null && calendarRepo != null){
 
                 //Chargement de tous rooms
-                AllRooms allRooms = new AllRooms(roomsRepo);
+                AllRooms rooms = new AllRooms(roomsRepo);
                 AllUsers users = new AllUsers(userRepo);
                 //Chargement des évènements d'aujourd'hui(par défaut)
                 List<Event> events = calendarRepo.loadEventsForToday(LocalDate.now());
                 //Construction des crénaux
                 WorkingDaySlot workingDaySlots = new WorkingDaySlot(events);
                 ICalendar calendar = new Calendar(workingDaySlots, calendarRepo);
-                GridFormatter formatter = new GridFormatter(calendar, allRooms);
-                ReservationRequest request = new ReservationRequest(calendar, allRooms, users, calendarRepo);
+                GridFormatter formatter = new GridFormatter(calendar, rooms);
+                ReservationRequest request = new ReservationRequest(calendar, rooms, users, calendarRepo);
                 View view = new View();
-                Presenter presenter = new Presenter(formatter, view, calendar, calendarRepo, request);
+                DTO eventMapper = new EventMapper(users, rooms);
+                Presenter presenter = new Presenter(formatter, view, calendar, request, eventMapper);
                 presenter.display();
                 presenter.menu();
             }
