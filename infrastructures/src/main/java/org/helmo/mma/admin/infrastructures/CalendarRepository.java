@@ -4,8 +4,10 @@ import net.fortuna.ical4j.data.CalendarBuilder;
 import net.fortuna.ical4j.data.CalendarOutputter;
 import net.fortuna.ical4j.data.ParserException;
 import net.fortuna.ical4j.model.Calendar;
+import net.fortuna.ical4j.model.ParameterList;
 import net.fortuna.ical4j.model.Property;
 import net.fortuna.ical4j.model.component.VEvent;
+import net.fortuna.ical4j.model.parameter.Cn;
 import net.fortuna.ical4j.model.property.*;
 
 import java.io.IOException;
@@ -13,7 +15,8 @@ import java.io.IOException;
 import net.fortuna.ical4j.model.property.immutable.ImmutableVersion;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.helmo.mma.admin.domains.Event;
+import org.helmo.mma.admin.domains.Slot;
+import org.helmo.mma.admin.domains.entities.Event;
 import org.helmo.mma.admin.domains.services.ICalendarRepository;
 import org.helmo.mma.admin.infrastructures.exceptions.InvalidPathException;
 
@@ -24,6 +27,9 @@ import java.nio.file.StandardOpenOption;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.temporal.Temporal;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -33,13 +39,7 @@ import java.util.List;
  */
 public class CalendarRepository implements ICalendarRepository {
     private static final Logger LOGGER = LogManager.getLogger();
-    private String path;
-
-    public Calendar getCalendar() {
-        return calendar;
-    }
-
-    private List<Event> todayEvents = new ArrayList<>();
+    private final String path;
     private Calendar calendar;
 
     public CalendarRepository(String filePath) throws InvalidPathException {
@@ -58,56 +58,137 @@ public class CalendarRepository implements ICalendarRepository {
         calendar.add(new ImmutableVersion("2.0"));
         calendar.add(new CalScale(CalScale.VALUE_GREGORIAN));
     }
+    private List<VEvent> getAllEvents(){
+        List<VEvent> allEvents = new ArrayList<>();
+        try (var input = Files.newInputStream(Path.of(path))) {
+            CalendarBuilder builder = getCalendarBuilder();
+            calendar = builder.build(input);
+            for (Object o : calendar.getComponents()) {
+                if (o instanceof VEvent vEvent) {;
+                    allEvents.add(vEvent);
+                }
+            }
+        } catch (IOException e) {
+            LOGGER.error("Erreur lors de la lecture du fichier : {calendar.ics}", e.getMessage());
+        } catch (ParserException e) {
+            LOGGER.error("Erreur lors du parsing du fichier iCal : {calendar.ics}", e.getMessage());
+        }
+        return allEvents;
+    }
 
-    public List<Event> getTodayEvents() {
-        return todayEvents;
+    private CalendarBuilder getCalendarBuilder() {
+        return new CalendarBuilder();
     }
 
     @Override
-    public List<Event> loadEventsForToday(LocalDate today) {
-        findTodayEvents(today, todayEvents);
-        return todayEvents;
-    }
-
-    private void findTodayEvents(LocalDate today, List<Event> todayEvents) {
-        try(var input = Files.newInputStream(Path.of(path))){
-            CalendarBuilder builder = new CalendarBuilder();
-            calendar = builder.build(input);
-            for (Object o : calendar.getComponents()) {
-                if (o instanceof VEvent) {
-                    VEvent vEvent = (VEvent) o;
-                    String dtstartProperty = vEvent.getProperty("DTSTART").get().getValue();
-                    LocalDate date = dateFormatter(dtstartProperty);
-                    // Vérification si la date de début correspond à la date cible
-                    if (date.equals(today)) {
-                        Event event = eventFormater(vEvent);
-                        todayEvents.add(event);
-                    }
-                }
+    public List<Event> loadRoomEventForADate(String idRoom, LocalDate date) {
+        List<Event> roomEventsForToday = new ArrayList<>();
+        for(VEvent vEvent: getAllEvents()){
+            Event event = vEventToEvent(vEvent);
+            if(event.idRoom().equals(idRoom) && event.date().equals(date)){
+                roomEventsForToday.add(event);
             }
-        }catch (IOException e){
-            e.printStackTrace();
-        } catch (ParserException e) {
-            throw new RuntimeException(e);
         }
+        return roomEventsForToday;
     }
 
-    private Event eventFormater(VEvent vEvent) {
+    @Override
+    public Event getEvent(LocalDate date, String idRoom, Slot slot) {
+        List<Event> events = loadRoomEventForADate(idRoom, date);
+        for (Event event:events){
+            if(event.slot().equals(slot)){
+                return event;
+            }
+        }
+        return null;
+    }
+
+    public Event vEventToEvent(VEvent vEvent) {
         String mat = vEvent.getProperty("uid").get().getValue();
         String [] values = mat.split("-");
         String matricule = values[1].trim();
         String idRoom = vEvent.getProperty("location").get().getValue();
-        String email = vEvent.getProperty("organizer").get().getValue();
-        String beginDateTime = vEvent.getProperty("DTSTART").get().getValue();
+
+        String startDateTime = vEvent.getProperty("DTSTART").get().getValue();
         String endDateTime = vEvent.getProperty("DTEND").get().getValue();
-        LocalDate beginDate = dateFormatter(beginDateTime);
-        LocalDate endDate = dateFormatter(endDateTime);
+
+        /*System.out.println("Date début : "+beginDateTime);
+        String endDateTime = vEvent.getProperty("DTEND").get().getValue();
+        LocalDate date = dateFormatter(beginDateTime);
+        //LocalDate endDate = dateFormatter(endDateTime);
         LocalTime beginTime = formatedTime(beginDateTime);
-        LocalTime enTime = formatedTime(endDateTime);
+        LocalTime enTime = formatedTime(endDateTime);*/
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss");
+
+        // Convertir la chaîne en LocalDateTime
+        LocalDateTime dateTimeStart = LocalDateTime.parse(startDateTime, formatter);
+        LocalDateTime dateTimeEnd = LocalDateTime.parse(endDateTime, formatter);
+
+        // Séparer en LocalDate et LocalTime
+        LocalDate date = dateTimeStart.toLocalDate();
+        LocalTime startTime = dateTimeStart.toLocalTime();
+        LocalTime endTime = dateTimeEnd.toLocalTime();
+
         String description = vEvent.getProperty("description").get().getValue();
         String summary = vEvent.getProperty("summary").get().getValue();
-        Event event = new Event(idRoom, matricule, email, beginDate, endDate, beginTime, enTime, description, summary);
-        return event;
+        Organizer organizer = (Organizer) vEvent.getProperty(Property.ORGANIZER).get();
+        String email = organizer.getCalAddress().toString();
+        Cn commonName = (Cn) organizer.getParameter("CN").get();
+        String name = commonName.getValue();
+        return new Event(idRoom, email, name, matricule, date, new Slot(startTime, endTime), description, summary);
+    }
+
+    @Override
+    public List<Event> loadEventsForToday(LocalDate today) {
+        List<Event> todayEvents = new ArrayList<>();
+        for (Object o : getAllEvents()) {
+            if (o instanceof VEvent vEvent) {
+                Property dtStartProperty = vEvent.getProperty(Property.DTSTART).get();
+                LocalDate date = dateFormatter(dtStartProperty.getValue());
+                if (date.equals(today)) {
+                    Event event = vEventToEvent(vEvent);
+                    todayEvents.add(event);
+                }
+            }
+        }
+        return todayEvents;
+    }
+
+    @Override
+    public void addEvent(Event event) {
+        if(event!= null){
+            loadCalendar();
+            calendar.add(eventToVEvent(event));
+            saveCalendar();
+        }
+    }
+
+    private void loadCalendar(){
+        try (var input = Files.newInputStream(Path.of(path))) {
+            CalendarBuilder builder = getCalendarBuilder();
+            calendar = builder.build(input);
+        }catch (IOException | ParserException e){
+            LOGGER.error("Erreur lors du chargement du calendrier!", e.getMessage());
+        }
+    }
+
+    private void saveCalendar() {
+        try (var output = Files.newOutputStream(Path.of(path), StandardOpenOption.CREATE)) {
+            CalendarOutputter outputter = new CalendarOutputter();
+            outputter.output(calendar, output);
+        } catch (IOException e) {
+            LOGGER.error("Erreur lors de l'écriture dans le fichier : {}", e.getMessage());
+        }
+    }
+
+    public LocalDate dateFormatter(String dateTime) {
+        try {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss");
+            return LocalDate.parse(dateTime, formatter);
+        } catch (DateTimeParseException e) {
+            LOGGER.error("Format de date invalide : {}", dateTime);
+            throw new IllegalArgumentException("Format de date incorrect.", e);
+        }
     }
 
     private LocalTime formatedTime(String time) {
@@ -117,76 +198,24 @@ public class CalendarRepository implements ICalendarRepository {
         return LocalTime.of(hour, mn);
     }
 
-    private LocalDate dateFormatter(String date) {
-        String [] valeurs = date.split("T");
-        int year = Integer.parseInt(valeurs[0].trim().substring(0, 4));
-        int month = Integer.parseInt(valeurs[0].trim().substring(4, 6));
-        int day = Integer.parseInt(valeurs[0].trim().substring(6, 8));
-
-        LocalDate newDate = LocalDate.of(year, month, day);
-
-        /*int hour = Integer.parseInt(valeurs[1].substring(0, 2));
-        int mn = Integer.parseInt(valeurs[1].substring(4));
-        LocalTime heure = LocalTime.of(hour, mn);*/
-        return newDate;
-    }
-
-    @Override
-    public void addEvent(Event event) {
-        loadCalendar();
-        VEvent vEvent = createEvent(event);
-        calendar.add(vEvent);
-        saveCalendar(vEvent);
-    }
-
-    private void loadCalendar(){
-        try (var input = Files.newInputStream(Path.of(path))) {
-            CalendarBuilder builder = new CalendarBuilder();
-            calendar = builder.build(input);
-        }catch (IOException | ParserException e){
-            e.printStackTrace();
-        }
-    }
-
-    private void saveCalendar(VEvent vEvent){
-        try (var output = Files.newOutputStream(Path.of(path), StandardOpenOption.CREATE)) {
-            CalendarOutputter outputter = new CalendarOutputter();
-            outputter.output(calendar, output);
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        /*calendar.add(vEvent);
-        System.out.println(calendar);
-        try(var ouput = Files.newOutputStream(Path.of(path), StandardOpenOption.APPEND)){
-            CalendarOutputter outputter = new CalendarOutputter();
-            outputter.output(calendar, ouput);
-        }catch (IOException e){
-            e.printStackTrace();
-        }*/
-    }
-
-    private VEvent createEvent(Event event) {
-        LocalDateTime start = LocalDateTime.of(event.beginDate(), event.beginTime());
-        LocalDateTime end = LocalDateTime.of(event.endDate(), event.endTime());
-        //Event creation
+    private VEvent eventToVEvent(Event event) {
+        LocalDateTime startDateTime = LocalDateTime.of(event.date(), event.slot().start());
+        LocalDateTime endDateTime = LocalDateTime.of(event.date(), event.slot().end());
         VEvent vEvent = new VEvent();
         String dtstamp = vEvent.getProperty(Property.DTSTAMP)
                 .map(Property::getValue)
                 .orElse("default_dtstamp");
         //add properties
         vEvent.add(new Uid(dtstamp.trim()+"-"+ event.matricule()));
-        vEvent.add(new Organizer(event.email()));
-        vEvent.add(new DtStart<>(start) );
-        vEvent.add(new DtEnd<>(end));
-        vEvent.add(new Summary(event.summary()));
+        vEvent.add(new DtStart<>(startDateTime) );
+        vEvent.add(new DtEnd<>(endDateTime));
         vEvent.add(new Description(event.description()));
         vEvent.add(new Location(event.idRoom()));
+        String email = "MAILTO:"+event.email();
+        Organizer organizer = new Organizer(email);
+        organizer.add(new Cn(event.name()));
+        vEvent.add(organizer);
+        vEvent.add(new Summary(event.summary()));
         return vEvent;
-    }
-
-
-    @Override
-    public List<Event> loadEventForRoomDate(String idRoom, LocalDate date) {
-        return null;
     }
 }

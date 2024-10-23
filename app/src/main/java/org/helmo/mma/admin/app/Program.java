@@ -9,15 +9,18 @@ import joptsimple.OptionParser;
 import joptsimple.OptionSet;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.helmo.mma.admin.domains.AllRooms;
-import org.helmo.mma.admin.domains.Event;
-import org.helmo.mma.admin.domains.WorkingDaySlots;
+import org.helmo.mma.admin.domains.*;
+import org.helmo.mma.admin.domains.entities.Event;
+import org.helmo.mma.admin.domains.entities.Room;
+import org.helmo.mma.admin.domains.entities.User;
+import org.helmo.mma.admin.domains.services.ICSVRepository;
+import org.helmo.mma.admin.domains.services.ICalendar;
 import org.helmo.mma.admin.domains.services.ICalendarRepository;
-import org.helmo.mma.admin.domains.services.IRoomRepository;
-import org.helmo.mma.admin.domains.services.IWoringDaySlot;
 import org.helmo.mma.admin.infrastructures.CalendarRepository;
 import org.helmo.mma.admin.infrastructures.RoomRepository;
+import org.helmo.mma.admin.infrastructures.UsersRepository;
 import org.helmo.mma.admin.infrastructures.exceptions.InvalidPathException;
+import org.helmo.mma.admin.presentations.GridFormatter;
 import org.helmo.mma.admin.presentations.Presenter;
 import org.helmo.mma.admin.views.View;
 
@@ -49,48 +52,70 @@ public class Program {
                 System.err.println("argument requis dir manquant ou incorrect");
                 return;
             }
-            // Retrieve directory path
-            String directoryPath = (String) options.valueOf("dir");
+            String directoryPath = validDirectory(options);
+            if (directoryPath == null) return;
+
             //Path to ical file
             String calendarFilePath = String.valueOf(Paths.get(directoryPath, "calendar.ics"));
             Path calendarFile = Paths.get(calendarFilePath);
 
-            //iCal file creation
-            if(!Files.exists(calendarFile)){
-                System.out.println("Fichier inexistant!");
-                File file = new File(calendarFilePath);
-                if(!file.createNewFile()){
-                    LOGGER.warn("Problème lors de la création du fichier .ics");
-                }
-            }
-            IRoomRepository roomsRepo = null;
+            if (createCalendarFile(calendarFile, calendarFilePath)) return;
+            ICSVRepository<Room> roomsRepo = null;
+            ICSVRepository<User> userRepo = null;
             ICalendarRepository calendarRepo = null;
             String roomsFile = String.valueOf(Paths.get(directoryPath, "rooms.csv"));
             String usersFile = String.valueOf(Paths.get(directoryPath, "users.csv"));
             try{
                 roomsRepo = new RoomRepository(roomsFile);
+                userRepo = new UsersRepository(usersFile);
                 calendarRepo = new CalendarRepository(calendarFilePath);
             }catch (InvalidPathException e){
-                e.printStackTrace();
+                LOGGER.error("Erreur dans le chemin du fichier", e.getMessage());
+                System.out.println(e.getMessage());
             }
             if(roomsRepo != null && calendarRepo != null){
-                roomsRepo.loadRooms();
+
+                //Chargement de tous rooms
                 AllRooms allRooms = new AllRooms(roomsRepo);
+                AllUsers users = new AllUsers(userRepo);
+                //Chargement des évènements d'aujourd'hui(par défaut)
                 List<Event> events = calendarRepo.loadEventsForToday(LocalDate.now());
-                for(Event event : events){
-                    System.out.println(event);
-                }
-                IWoringDaySlot workingDaySlots = new WorkingDaySlots(LocalDate.now(), allRooms.getRooms(), events);
-                Presenter presenter = new Presenter(workingDaySlots, calendarRepo);
-                View view = new View(presenter);
-                view.displayGrid();
-                view.menu();
+                //Construction des crénaux
+                WorkingDaySlot workingDaySlots = new WorkingDaySlot(events);
+                ICalendar calendar = new Calendar(workingDaySlots, calendarRepo);
+                GridFormatter formatter = new GridFormatter(calendar, allRooms);
+                ReservationRequest request = new ReservationRequest(calendar, allRooms, users, calendarRepo);
+                View view = new View();
+                Presenter presenter = new Presenter(formatter, view, calendar, calendarRepo, request);
+                presenter.display();
+                presenter.menu();
             }
-            /*if(calendarRepo != null){
-                calendarRepo.loadEventsForToday();
-            }*/
         }catch (OptionException e){
-            System.out.println("argument requis dir manquant ou incorrect");
+            LOGGER.error("Argument de lancement du programme incorrect!", e.getMessage());
+            System.out.println("Problème lors de la convertion du paramètre!");
         }
+    }
+
+    private static boolean createCalendarFile(Path calendarFile, String calendarFilePath) throws IOException {
+        //iCal file creation
+        if(!Files.exists(calendarFile)){
+            File file = new File(calendarFilePath);
+            if(!file.createNewFile()){
+                LOGGER.warn("Problème lors de la création du fichier .ics");
+                System.out.println("Problème lors de la création du fichier .ics");
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String validDirectory(OptionSet options) {
+        // Retrieve directory path
+        String directoryPath = (String) options.valueOf("dir");
+        if(!Files.exists(Paths.get(directoryPath))){
+            System.out.println("Le repertoire spécifié est incorrect");
+            return null;
+        }
+        return directoryPath;
     }
 }

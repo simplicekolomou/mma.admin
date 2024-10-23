@@ -1,5 +1,10 @@
 package org.helmo.mma.admin.presentations;
 
+import java.time.LocalDate;
+import java.util.Scanner;
+
 public interface IView {
-    public void displayGrid();
+    void displayGrid(StringBuilder grid, String date);
+    int menu();
+    //void encodeReservation();
 }

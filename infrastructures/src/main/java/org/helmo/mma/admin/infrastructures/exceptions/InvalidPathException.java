@@ -1,7 +1,3 @@
-
-/*
-* This handles exceptions when reading files
- */
 package org.helmo.mma.admin.infrastructures.exceptions;
 
 /**

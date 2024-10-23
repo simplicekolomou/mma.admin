@@ -1,0 +1,13 @@
+package org.helmo.mma.admin.domains.services;
+
+import org.helmo.mma.admin.domains.Slot;
+import org.helmo.mma.admin.domains.entities.Room;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+
+public interface ICalendar {
+    Map<String, Map<Slot, Boolean>> buildCalendar(LocalDate date, List<Room> rooms);
+    List<Slot> getSlots();
+}

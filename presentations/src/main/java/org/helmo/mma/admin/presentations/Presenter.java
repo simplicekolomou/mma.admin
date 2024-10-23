@@ -1,140 +1,147 @@
 package org.helmo.mma.admin.presentations;
-
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.helmo.mma.admin.domains.Event;
+import org.helmo.mma.admin.domains.Reservation;
+import org.helmo.mma.admin.domains.ReservationRequest;
 import org.helmo.mma.admin.domains.Slot;
+import org.helmo.mma.admin.domains.entities.Event;
+import org.helmo.mma.admin.domains.exceptions.NotFoundRoomException;
+import org.helmo.mma.admin.domains.exceptions.NotFoundUserException;
+import org.helmo.mma.admin.domains.exceptions.OccupiedException;
+import org.helmo.mma.admin.domains.exceptions.OutOfCapacityException;
+import org.helmo.mma.admin.domains.services.ICalendar;
 import org.helmo.mma.admin.domains.services.ICalendarRepository;
-import org.helmo.mma.admin.domains.services.IWoringDaySlot;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.time.LocalDate;
-import java.util.*;
+import java.time.LocalTime;
 import java.util.regex.Pattern;
 
 /**
  * This manages data presentation
  */
 public class Presenter {
-    private IWoringDaySlot woringDaySlot;
-    private ICalendarRepository calendar;
-    private StringBuilder grid;
+    private final IView view;
+    private String date;
+    private final GridFormatter formatter;
+    private final ICalendar calendar;
+    private final ICalendarRepository calendarRepository;
+    private final ReservationRequest request;
     private static final Logger LOGGER = LogManager.getLogger();
     /**
      * Constructor
-     * @param slots : the slots for today
+     *
+     * @param request : the reservation request
+     * @param formatter          : the grid formatter
+     * @param view               : the view
+     * @param calendar : calendar
+     * @param calendarRepository : Calendar repository
      */
-    public Presenter(IWoringDaySlot slots, ICalendarRepository calendar){
-        this.woringDaySlot = slots;
+    public Presenter(GridFormatter formatter, IView view, ICalendar calendar, ICalendarRepository calendarRepository, ReservationRequest request){
+        this.formatter = formatter;
+        this.view = view;
         this.calendar = calendar;
+        this.calendarRepository = calendarRepository;
+        this.request = request;
+        this.date = LocalDate.now().toString();
     }
-
-    public List<Slot> findAvailableRoomsForMeeting(int duration, int numberOfPeople){
-        return null;
-    }
-
-    /**
-     * This method formats the grid before displaying it in the view.
-     * @return : a StringBulder containing the contents of the grid
-     */
-    public void prepareGrid() {
-        grid = new StringBuilder();
-        String columnSeparator = "|";
-        String lineSeparator = "\n";
-        List<List<String>> receivedGrid = woringDaySlot.buildSlotsGrid();
-        // Déterminer la longueur maximale de chaque colonne
-        int[] maxColumnWidths = new int[receivedGrid.get(0).size()];
-        computColumnMaxLength(receivedGrid, maxColumnWidths);
-        String rowDivider = computeRowLength(maxColumnWidths, columnSeparator, receivedGrid);
-        // Ajouter la ligne de séparation avant le tableau
-        grid.append(rowDivider).append(lineSeparator);
-        formattedGrid(receivedGrid, grid, maxColumnWidths, columnSeparator, lineSeparator, rowDivider);
-        // Ajouter la ligne de séparation après le tableau
-        grid.append(rowDivider).append(lineSeparator);
-    }
-
-    private void formattedGrid(List<List<String>> receivedGrid, StringBuilder formattedGrid, int[] maxColumnWidths, String columnSeparator, String lineSeparator, String rowDivider) {
-        // Construire la grille formatée
-        for (List<String> row : receivedGrid) {
-            formattedGrid.append("|");
-            for (int i = 0; i < row.size(); i++) {
-                String cell = row.get(i);
-
-                // Ajouter des espaces là ou il y a des heures avec minutes non nulles
-                if (cell.matches("\\d{1,2}h\\d{2}")) {
-                    cell = "  ";
-                }
-
-                // Ajouter la cellule avec padding à droite pour atteindre la largeur maximale de la colonne
-                formattedGrid.append(padRight(cell, maxColumnWidths[i]));
-
-                // Ajouter le séparateur de colonnes, sauf après la dernière colonne
-                if (i < row.size() - 1) {
-                    formattedGrid.append(columnSeparator);
-                }
-            }
-            formattedGrid.append("|").append(lineSeparator);
-
-            // Ajouter la ligne de séparation sauf après la dernière ligne
-            if (receivedGrid.indexOf(row) != receivedGrid.size() - 1) {
-                formattedGrid.append(rowDivider).append(lineSeparator);
-            }
-        }
-    }
-
-    private String computeRowLength(int[] maxColumnWidths, String columnSeparator, List<List<String>> receivedGrid) {
-        // Calculer la longueur totale de la ligne de séparation
-        int totalWidth = Arrays.stream(maxColumnWidths).sum() + (columnSeparator.length() * (receivedGrid.get(0).size() - 1)) + 2;
-        String rowDivider = "_".repeat(totalWidth);
-        return rowDivider;
-    }
-
-    private String padRight(String text, int length) {
-        // Ajouter des espaces à droite pour atteindre la longueur spécifiée
-        return String.format("%-" + length + "s", text);
-    }
-
-    private void computColumnMaxLength(List<List<String>> grid, int[] maxColumnWidths) {
-        // Calculer la largeur maximale de chaque colonne
-        for (List<String> row : grid) {
-            for (int i = 0; i < row.size(); i++) {
-                maxColumnWidths[i] = Math.max(maxColumnWidths[i], row.get(i).length());
-            }
-        }
-    }
-    //TODO méthode à déplacer vers le repo
-    public void dateAvailabilities(LocalDate date) throws IOException {
-        woringDaySlot.buildRoomsAvailabilities(woringDaySlot.buildSlotsGrid(), date, calendar.loadEventsForToday(date));
-        prepareGrid();
-    }
-
     /**
      * This method manages all the user's request
      * @param choix : the user's choise
      */
     public void requestManager(int choix){
-        if(choix == 1){
-            setDate();
-        }else {
-            System.out.println("Fin du programme!");
+        switch (choix){
+            case 1: {
+                String date = encodeDate();
+                formatter.formatGrid(date);
+                StringBuilder grid = formatter.getGrid();
+                view.displayGrid(grid, date);
+            }
+            break;
+            case 2: {
+                encodeReservation();
+            }
+            break;
+            case 3:
+                System.out.println("Fin du programme!");
+            break;
         }
     }
 
-    public void setDate() {
+    public void encodeReservation(){
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(System.in))) {
+            System.out.println("Encoder l'identifiant de la salle : ");
+            String idRoom = reader.readLine();
+            System.out.println("Encoder votre matricule : ");
+            String matricule = reader.readLine();
+            System.out.println("Encoder le titre de la reservation : ");
+            String summary = reader.readLine();
+                    System.out.println("Encoder la date de la reservation (YYYY-MM-DD) : ");
+            String newDate = reader.readLine();
+            while (!isValidDate(newDate)) {
+                System.out.println("Encoder une date valide! (YYYY-MM-DD) : ");
+                newDate = reader.readLine();
+            }
+            setDate(newDate);
+            System.out.println("Encoder l'heure de debut (HH:MM) : ");
+            String start = reader.readLine();
+            while (!isValidTime(start)){
+                System.out.println("Encoder une heure valide! (HH:MM) : ");
+                start = reader.readLine();
+            }
+            LocalTime startTime = LocalTime.parse(start);
+            System.out.println("Encoder l'heure de fin (HH:MM) : ");
+            String end = reader.readLine();
+            while (!isValidTime(end)){
+                System.out.println("Encoder une heure valide! (HH:MM) : ");
+                end = reader.readLine();
+            }
+            LocalTime endTime = LocalTime.parse(end);
+            System.out.println("Encoder la description de la reservation : ");
+            String description = reader.readLine();
+            System.out.println("Encoder le nombre de personne : ");
+            String nbrePerson = reader.readLine();
+            Reservation reservation = new Reservation(idRoom, matricule, LocalDate.parse(date), new Slot(startTime, endTime), description, summary, Integer.parseInt(nbrePerson));
+            try{
+                if(request.isValidReservation(reservation)){
+                    request.addReservation(reservation);
+                    formatter.formatGrid(date);
+                    view.displayGrid(formatter.getGrid(), reservation.date().toString());
+                }else {
+                    LOGGER.error("La reservation est invalide!");
+                }
+            }catch (NotFoundUserException | NotFoundRoomException | OutOfCapacityException | OccupiedException e) {
+                LOGGER.error(e.getMessage());
+                System.out.println(e.getMessage());;
+            }
+        }catch (IOException e) {
+            LOGGER.error("Erreur : Vous devez saisir un entier.", e.getMessage());
+
+        }
+    }
+
+    private boolean isValidTime(String time){
+        String regEx = "^([0-9]|0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]$";
+        Pattern pattern = Pattern.compile(regEx);
+        return pattern.matcher(time).matches();
+    }
+
+    public String encodeDate() {
+        String date = null;
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(System.in))) {
             System.out.println("Encoder la date pour laquelle vous voulez connaitre les disponibilites (YYYY-MM-DD) : ");
-            String date = reader.readLine();
+            date = reader.readLine();
             while (!isValidDate(date)) {
                 System.out.println("Encoder une date valide! (YYYY-MM-DD) : ");
                 date = reader.readLine();
             }
-            dateAvailabilities(formatedDate(date));
         }catch (IOException e) {
-            LOGGER.error("Erreur : Vous devez saisir un entier.");
-            e.printStackTrace();
+            LOGGER.error("Erreur : Vous devez saisir un entier.", e.getMessage());
+
         }
+        return date;
     }
 
     private LocalDate formatedDate(String date){
@@ -151,10 +158,28 @@ public class Presenter {
         return pattern.matcher(date).matches();
     }
 
-    public LocalDate getDate(){
-        return woringDaySlot.getDate();
+    public void menu(){
+        int choix = view.menu();
+        while (choix < 1 || choix > 5) {
+            System.out.println("Veuillez choisir entre 1 et 2.");
+            choix = view.menu();
+        }
+        requestManager(choix);
     }
-    public StringBuilder getWorkingGrid() {
-        return grid;
+
+    public void display(){
+        view.displayGrid(formatter.formatGrid(date), date);
+    }
+    public void setDate(String date){
+        this.date = date;
+    }
+    public Event findReservation(){
+        System.out.println("Encoder la date de la reservation : ");
+        return null;
+    }
+
+
+    public IView getView(){
+        return view;
     }
 }
