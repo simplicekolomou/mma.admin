@@ -1,17 +1,23 @@
 package org.helmo.mma.admin.presentations;
 
 import org.helmo.mma.admin.domains.AllRooms;
+import org.helmo.mma.admin.domains.Proposal;
+import org.helmo.mma.admin.domains.ReservationDatas;
 import org.helmo.mma.admin.domains.Slot;
 import org.helmo.mma.admin.domains.services.ICalendar;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Map;
 
-public class GridFormatter {
+import static java.util.Collections.sort;
+
+public class PresenterFormatter {
     private final ICalendar calendar;
     private final AllRooms rooms;
     private StringBuilder grid;
 
-    public GridFormatter(ICalendar calendar, AllRooms rooms){
+    public PresenterFormatter(ICalendar calendar, AllRooms rooms){
         this.calendar = calendar;
         this.rooms = rooms;
         grid = new StringBuilder();
@@ -97,42 +103,45 @@ public class GridFormatter {
         }
     }
 
-    /*public StringBuilder formatGrid() {
-        Map<String, Map<Slot, Boolean>> receivedGrid = calendar.buildCalendar(date, rooms.getRooms());
-        String columnSeparator = "|";
-        String rowSeparator = "_";
-        String occupiedCell = "X";
-        String freeCell = " ";
-
-        // Déterminez le nombre maximum de colonnes (slots)
-        int maxColumns = 0;
-        for (Map<Slot, Boolean> row : receivedGrid.values()) {
-            maxColumns = Math.max(maxColumns, row.size());
+    public StringBuilder formatedProposals(List<Proposal> proposals){
+        System.out.println(proposals.toString());
+        StringBuilder builder = new StringBuilder();
+        builder.append("+-------------------------------------------------------------+\n");
+        builder.append("| Salle   | Date            | Heure de début | Heure de fin |\n");
+        builder.append("+-------------------------------------------------------------+\n");
+        DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH 'h'");
+        for(int i = 0; i < 5; i++){
+            String idRoom = proposals.get(i).idRoom();
+            LocalDate date = proposals.get(i).date();
+            String startTime = proposals.get(i).slot().start().format(timeFormatter);
+            String endTime = proposals.get(i).slot().end().format(timeFormatter);
+            builder.append(String.format("| %-7s | %-15s | %-16s | %-12s |\n", idRoom, date, startTime, endTime));
         }
-
-        // Construisez l'en-tête (noms des salles)
-        grid.append("|");
-        for (String roomName : receivedGrid.keySet()) {
-            grid.append(roomName).append("|");
-        }
-        grid.append("\n");
-        for (Slot slot : calendar.getSlots()) {
-            grid.append(buildLine(receivedGrid, slot, columnSeparator, occupiedCell, freeCell));
-        }
-
-        return grid;
+        builder.append("+-------------------------------------------------------------+\n");
+        return builder;
+    }
+    public LocalDate formatedDate(String date){
+        String [] valeurs = date.split("-");
+        int year = Integer.parseInt(valeurs[0].trim());
+        int month = Integer.parseInt(valeurs[1].trim());
+        int day = Integer.parseInt(valeurs[2].trim());
+        return LocalDate.of(year, month, day);
     }
 
-    // Méthode pour construire une ligne donnée
-    private static String buildLine(Map<String, Map<Slot, Boolean>> receivedGrid, Slot slot, String columnSeparator, String occupiedCell, String freeCell) {
-        StringBuilder sb = new StringBuilder();
-        sb.append("|");
-        for (Map<Slot, Boolean> row : receivedGrid.values()) {
-            sb.append(row.getOrDefault(slot, false) ? "X" : " ").append("|");
-        }
-        sb.append("\n");
-        return sb.toString();
-    }*/
+    public StringBuilder formatEvent(ReservationDatas reservationDatas){
+        StringBuilder builder = new StringBuilder();
+        String room = "Salle : " + reservationDatas.room()+"\n";
+        builder.append(room);
+        String date = "Date : "+ reservationDatas.date() + " de "
+                + reservationDatas.slot().start() + " à "
+                + reservationDatas.slot().end()+"\n";
+        builder.append(date);
+        String description = "Description : "+reservationDatas.description()+"\n";
+        builder.append(description);
+        String user = "Responsable : "+reservationDatas.user();
+        builder.append(user);
+        return builder;
+    }
 
     public StringBuilder getGrid() {
         return grid;

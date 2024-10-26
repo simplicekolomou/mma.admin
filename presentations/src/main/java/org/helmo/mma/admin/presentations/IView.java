@@ -8,4 +8,5 @@ public interface IView {
     int menu();
     //void encodeReservation();
     void displayEvent(StringBuilder event);
+    void displayProposals(StringBuilder proposals);
 }

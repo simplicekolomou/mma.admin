@@ -10,11 +10,11 @@ import joptsimple.OptionSet;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.helmo.mma.admin.domains.*;
-import org.helmo.mma.admin.domains.dto.EventMapper;
+import org.helmo.mma.admin.infrastructures.mapper.EventMapper;
 import org.helmo.mma.admin.domains.entities.Event;
 import org.helmo.mma.admin.domains.entities.Room;
 import org.helmo.mma.admin.domains.entities.User;
-import org.helmo.mma.admin.domains.services.DTO;
+import org.helmo.mma.admin.domains.services.IEventDTO;
 import org.helmo.mma.admin.domains.services.ICSVRepository;
 import org.helmo.mma.admin.domains.services.ICalendar;
 import org.helmo.mma.admin.domains.services.ICalendarRepository;
@@ -22,7 +22,7 @@ import org.helmo.mma.admin.infrastructures.CalendarRepository;
 import org.helmo.mma.admin.infrastructures.RoomRepository;
 import org.helmo.mma.admin.infrastructures.UsersRepository;
 import org.helmo.mma.admin.infrastructures.exceptions.InvalidPathException;
-import org.helmo.mma.admin.presentations.GridFormatter;
+import org.helmo.mma.admin.presentations.PresenterFormatter;
 import org.helmo.mma.admin.presentations.Presenter;
 import org.helmo.mma.admin.views.View;
 
@@ -85,11 +85,13 @@ public class Program {
                 //Construction des crénaux
                 WorkingDaySlot workingDaySlots = new WorkingDaySlot(events);
                 ICalendar calendar = new Calendar(workingDaySlots, calendarRepo);
-                GridFormatter formatter = new GridFormatter(calendar, rooms);
-                ReservationRequest request = new ReservationRequest(calendar, rooms, users, calendarRepo);
+                PresenterFormatter formatter = new PresenterFormatter(calendar, rooms);
+                IEventDTO mapper = new EventMapper(users, rooms);
+                ReservationRequest request = new ReservationRequest(calendar, rooms, users, calendarRepo, mapper);
+                ProposalGenerator proposalGenerator = new ProposalGenerator(calendar, rooms, workingDaySlots);
                 View view = new View();
-                DTO eventMapper = new EventMapper(users, rooms);
-                Presenter presenter = new Presenter(formatter, view, calendar, request, eventMapper);
+                IEventDTO eventMapper = new EventMapper(users, rooms);
+                Presenter presenter = new Presenter(formatter, view, calendar, request, eventMapper, proposalGenerator);
                 presenter.display();
                 presenter.menu();
             }

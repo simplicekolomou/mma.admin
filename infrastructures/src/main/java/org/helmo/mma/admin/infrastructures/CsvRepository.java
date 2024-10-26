@@ -11,10 +11,20 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * This generic class manages the reading of user and room files.
+ * @param <T> : Type to be defined during playback (User or Room).
+ */
 public abstract class CsvRepository<T> implements ICSVRepository<T> {
     private static final Logger LOGGER = LogManager.getLogger();
     private final String path;
 
+    /**
+     * Constructor
+     * @param filePath : the file path
+     * @throws InvalidPathException : may throw the InvalidPathException exception if the
+     * file path is incorrect or is null
+     */
     public CsvRepository(String filePath) throws InvalidPathException {
         if (filePath != null && !filePath.isEmpty() && !filePath.isBlank()){
             path = filePath;
@@ -23,6 +33,11 @@ public abstract class CsvRepository<T> implements ICSVRepository<T> {
             throw new InvalidPathException("Chemin de fichier incorrect");
         }
     }
+
+    /**
+     * This method loads all the T elements in the file.
+     * @return : returns a list of T. T will be defined according to the parameter.
+     */
     @Override
     public List<T> load(){
         List<T> elements = new ArrayList<>();
@@ -34,9 +49,16 @@ public abstract class CsvRepository<T> implements ICSVRepository<T> {
                 line = reader.readLine();
             }
         } catch (IOException e) {
-            LOGGER.warn("Erreur de la lecture du fichier {csv}", e.getMessage());
+            LOGGER.warn("Erreur de la lecture du fichier {csv}" + e.getMessage());
+            throw new RuntimeException("Erreur de lecture de fichier"+e.getMessage());
         }
         return elements;
     }
+
+    /**
+     * This abstract method parses elements into the concrete type.
+     * @param element : the element to be parsed
+     * @return : returns the element with its concrete type.
+     */
     protected abstract T parseElement(String element);
 }

@@ -1,6 +1,4 @@
 package org.helmo.mma.admin.domains;
-
-import org.helmo.mma.admin.domains.dto.EventMapper;
 import org.helmo.mma.admin.domains.entities.Event;
 import org.helmo.mma.admin.domains.entities.Room;
 import org.helmo.mma.admin.domains.entities.User;
@@ -10,6 +8,7 @@ import org.helmo.mma.admin.domains.exceptions.OccupiedException;
 import org.helmo.mma.admin.domains.exceptions.OutOfCapacityException;
 import org.helmo.mma.admin.domains.services.ICalendar;
 import org.helmo.mma.admin.domains.services.ICalendarRepository;
+import org.helmo.mma.admin.domains.services.IEventDTO;
 
 import java.time.LocalTime;
 import java.util.Map;
@@ -19,11 +18,13 @@ public class ReservationRequest {
     private final AllUsers users;
     private final ICalendarRepository calendarRepo;
     private final ICalendar calendar;
-    public ReservationRequest(ICalendar calendar, AllRooms rooms, AllUsers users, ICalendarRepository calendarRepository){
+    private final IEventDTO mapper;
+    public ReservationRequest(ICalendar calendar, AllRooms rooms, AllUsers users, ICalendarRepository calendarRepository, IEventDTO mapper){
         this.rooms = rooms;
         this.calendarRepo = calendarRepository;
         this.users = users;
         this.calendar = calendar;
+        this.mapper = mapper;
     }
 
     public boolean isValidReservation(Reservation reservation) throws NotFoundUserException, NotFoundRoomException, OutOfCapacityException, OccupiedException {
@@ -44,27 +45,37 @@ public class ReservationRequest {
 
     private boolean isRoomAvailable(Reservation reservation) {
         Map<String, Map<Slot, Boolean>> calendarMap = calendar.buildCalendar(reservation.date(), rooms.getRooms());
-        for(Map.Entry<String, Map<Slot, Boolean>> room:calendarMap.entrySet()){
-            String idRoom = room.getKey();
-            if(idRoom.equals(reservation.idRoom())){
-                LocalTime reservationStartTime = reservation.slot().start();
-                LocalTime reservationEndTime = reservation.slot().end();
-                Map<Slot, Boolean> slots = room.getValue();
-                for(Map.Entry<Slot, Boolean> slot:slots.entrySet()){
-                    Slot currentSlot = slot.getKey();
-                    boolean isAvailable = slot.getValue();
 
-                    if (!(currentSlot.end().isBefore(reservationStartTime) || currentSlot.start().isAfter(reservationEndTime))) {
-                        // Si le créneau est déjà réservé, la salle n'est pas disponible
-                        if (!isAvailable) {
-                            return false;
-                        }
-                    }
+        for (Map.Entry<String, Map<Slot, Boolean>> room : calendarMap.entrySet()) {
+            if (room.getKey().equals(reservation.idRoom())) {
+                return checkRoomAvailabilityForReservation(room.getValue(), reservation.slot());
+            }
+        }
+        return true;
+    }
+
+    private boolean checkRoomAvailabilityForReservation(Map<Slot, Boolean> slots, Slot reservationSlot) {
+        LocalTime reservationStartTime = reservationSlot.start();
+        LocalTime reservationEndTime = reservationSlot.end();
+
+        for (Map.Entry<Slot, Boolean> slot : slots.entrySet()) {
+            if (isSlotOverlapping(slot.getKey(), reservationStartTime, reservationEndTime)) {
+                if (!slot.getValue() && !isConsecutiveSlot(slot.getKey(), reservationStartTime)) {
+                    return false;
                 }
             }
         }
         return true;
     }
+
+    private boolean isSlotOverlapping(Slot slot, LocalTime start, LocalTime end) {
+        return !(slot.end().isBefore(start) || slot.start().isAfter(end));
+    }
+
+    private boolean isConsecutiveSlot(Slot slot, LocalTime reservationStartTime) {
+        return slot.end().equals(reservationStartTime);
+    }
+
 
     private boolean isUserExists(Reservation reservation){
         for(User user:users.getUsers()){
@@ -90,8 +101,7 @@ public class ReservationRequest {
     }
 
     public void addReservation(Reservation reservation) {
-        EventMapper eventMapper = new EventMapper(users, rooms);
-        Event event = eventMapper.reservationToEvent(reservation);
+        Event event = mapper.reservationToEvent(reservation);
         calendarRepo.addEvent(event);
     }
 }

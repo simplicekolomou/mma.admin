@@ -1,0 +1,156 @@
+package org.helmo.mma.admin.domains;
+
+import org.helmo.mma.admin.domains.entities.Room;
+import org.helmo.mma.admin.domains.services.ICalendar;
+import org.helmo.mma.admin.domains.services.IWorkingDaySlot;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
+
+import java.io.IOException;
+import java.lang.reflect.Method;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+class ProposalGeneratorTest {
+    @Mock
+    private ICalendar calendarMock;
+    @Mock
+    private AllRooms roomsMock;
+    @Mock
+    private IWorkingDaySlot workingDaySlotMock;
+    private ProposalGenerator generator;
+    private Room room1;
+    private Room room2;
+    private LocalDate requestedDate;
+    private Duration duration;
+    private Slot slot1, slot2;
+
+    @BeforeEach
+    void setUp() throws IOException {
+        calendarMock = mock(ICalendar.class);
+        roomsMock = mock(AllRooms.class);
+        workingDaySlotMock = mock(IWorkingDaySlot.class);
+        generator = new ProposalGenerator(calendarMock, roomsMock, workingDaySlotMock);
+
+        room1 = new Room("LC1", "Room1", 10);
+        room2 = new Room("LC2", "Room2", 5);
+        requestedDate = LocalDate.of(2024, 10, 25);
+        duration = Duration.ofHours(1);
+        slot1 = new Slot(LocalTime.of(8, 0), LocalTime.of(8, 30));
+        slot2 = new Slot(LocalTime.of(8, 30), LocalTime.of(9, 0));
+    }
+
+    @Test
+    void should_return_rooms_with_enough_capacity () throws Exception {
+        when(roomsMock.getRooms()).thenReturn(Arrays.asList(room1, room2));
+
+        // Accéder à la méthode privée avec la réflexion
+        Method method = ProposalGenerator.class.getDeclaredMethod("sufficientCapacities", int.class);
+        method.setAccessible(true);
+
+        List<Room> result = (List<Room>) method.invoke(generator, 8);
+
+        assertEquals(1, result.size());
+        assertTrue(result.contains(room1));
+    }
+
+    @Test
+    void should_return_correct_availability() {
+        when(roomsMock.getRooms()).thenReturn(Collections.singletonList(room1));
+        when(workingDaySlotMock.generateSlots()).thenReturn(Arrays.asList(slot1, slot2));
+        when(calendarMock.isRoomsAvailable(room1.idRoom(), requestedDate, new Slot(LocalTime.of(9, 0), LocalTime.of(9, 30)))).thenReturn(true);
+        when(calendarMock.isRoomsAvailable(room2.idRoom(), requestedDate, new Slot(LocalTime.of(9, 30), LocalTime.of(10, 0)))).thenReturn(false);
+
+        Map<Room, Map<LocalDate, List<Slot>>> result = generator.findAvailableRooms(5, requestedDate, 1);
+
+        assertEquals(1, result.size());
+        System.out.println(result.get(room1).get(requestedDate));
+    }
+
+    @Test
+    void should_return_correct_number_of_slots() {
+        assertEquals(2, generator.numberOfSlots(Duration.ofMinutes(60)));
+        assertEquals(3, generator.numberOfSlots(Duration.ofMinutes(90)));
+    }
+    @Test
+    void should_return_correct_proposals() {
+        // Mock des salles
+        when(roomsMock.getRooms()).thenReturn(Collections.singletonList(room1));
+
+        // Mock des créneaux disponibles
+        // Ajout d'un créneau qui commence à 9h00
+        Slot slot3 = new Slot(LocalTime.of(9, 0), LocalTime.of(10, 0));
+        when(workingDaySlotMock.generateSlots()).thenReturn(Arrays.asList(slot1, slot2, slot3));
+
+        // Mock de la disponibilité des salles
+        when(calendarMock.isRoomsAvailable(room1.idRoom(), requestedDate, slot1)).thenReturn(true);
+        when(calendarMock.isRoomsAvailable(room1.idRoom(), requestedDate, slot2)).thenReturn(true);
+        when(calendarMock.isRoomsAvailable(room1.idRoom(), requestedDate, slot3)).thenReturn(true);
+
+        // Génération des propositions
+        List<Proposal> proposals = generator.generateProposals(5, requestedDate, Duration.ofMinutes(60));
+
+        // Vérifications
+        assertEquals(1, proposals.size());
+        assertEquals("LC1", proposals.get(0).idRoom());
+        assertEquals(requestedDate, proposals.get(0).date());
+        // Vérifiez que le créneau est bien celui attendu
+        // Ici, on attend le créneau de 60 minutes qui commence à 9h00
+        assertEquals(new Slot(LocalTime.of(8, 0), LocalTime.of(10, 0)), proposals.get(0).slot());
+    }
+
+    @Test
+    void should_return_high_score_for_optimal_conditions() {
+        double score = generator.calculateScore(
+                requestedDate, Duration.ofHours(1), 10, requestedDate, Duration.ofHours(1), 10);
+
+        assertTrue(score > 0.9);
+    }
+
+    @Test
+    void should_decrease_for_lower_capacity() {
+        double score1 = generator.calculateScore(
+                requestedDate, Duration.ofHours(1), 10, requestedDate, Duration.ofHours(1), 10);
+        double score2 = generator.calculateScore(
+                requestedDate, Duration.ofHours(1), 10, requestedDate, Duration.ofHours(1), 5);
+
+        assertTrue(score2 < score1);
+    }
+
+    @Test
+    void should_decrease_for_non_optimal_duration() {
+        double score1 = generator.calculateScore(
+                requestedDate, Duration.ofHours(1), 10, requestedDate, Duration.ofHours(1), 10);
+        double score2 = generator.calculateScore(
+                requestedDate, Duration.ofHours(1), 10, requestedDate, Duration.ofMinutes(2), 10);
+
+        assertTrue(score2 < score1);
+    }
+
+    @Test
+    void should_decrease_for_date_far_for_requestDate() {
+        double score1 = generator.calculateScore(
+                requestedDate, Duration.ofHours(1), 10, requestedDate, Duration.ofHours(1), 10);
+        double score2 = generator.calculateScore(
+                requestedDate, Duration.ofHours(1), 10, requestedDate.plusDays(10), Duration.ofHours(1), 10);
+
+        assertTrue(score2 < score1);
+    }
+
+}

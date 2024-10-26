@@ -22,7 +22,8 @@ public class View implements IView {
         System.out.println("1. Disponibilité pour une autre date");
         System.out.println("2. Encoder une reservation");
         System.out.println("3. Consulter une reservation");
-        System.out.println("4. Quitter");
+        System.out.println("4. Chercher une disponible");
+        System.out.println("5. Quitter");
         System.out.print("Votre choix : ");
         while(true){
             if(sc.hasNextInt()){
@@ -36,5 +37,10 @@ public class View implements IView {
     @Override
     public void displayEvent(StringBuilder event){
         System.out.println(event);
+    }
+
+    @Override
+    public void displayProposals(StringBuilder proposals) {
+        System.out.println(proposals);
     }
 }

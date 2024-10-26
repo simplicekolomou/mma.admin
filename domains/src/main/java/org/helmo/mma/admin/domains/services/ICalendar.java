@@ -13,4 +13,5 @@ public interface ICalendar {
     Map<String, Map<Slot, Boolean>> buildCalendar(LocalDate date, List<Room> rooms);
     List<Slot> getSlots();
     Event checkReservation(LocalDate date, String idRoom, Slot slot);
+    boolean isRoomsAvailable(String idRoom, LocalDate date, Slot slot);
 }

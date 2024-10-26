@@ -1,24 +1,22 @@
 package org.helmo.mma.admin.presentations;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.helmo.mma.admin.domains.Reservation;
-import org.helmo.mma.admin.domains.ReservationRequest;
-import org.helmo.mma.admin.domains.Slot;
-import org.helmo.mma.admin.domains.dto.EventDTO;
-import org.helmo.mma.admin.domains.dto.EventMapper;
+import org.helmo.mma.admin.domains.*;
 import org.helmo.mma.admin.domains.entities.Event;
 import org.helmo.mma.admin.domains.exceptions.NotFoundRoomException;
 import org.helmo.mma.admin.domains.exceptions.NotFoundUserException;
 import org.helmo.mma.admin.domains.exceptions.OccupiedException;
 import org.helmo.mma.admin.domains.exceptions.OutOfCapacityException;
-import org.helmo.mma.admin.domains.services.DTO;
+import org.helmo.mma.admin.domains.services.IEventDTO;
 import org.helmo.mma.admin.domains.services.ICalendar;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 import java.util.regex.Pattern;
 
 /**
@@ -27,26 +25,30 @@ import java.util.regex.Pattern;
 public class Presenter {
     private final IView view;
     private String date;
-    private final GridFormatter formatter;
+    private final PresenterFormatter formatter;
     private final ICalendar calendar;
     private final ReservationRequest request;
-    private final DTO eventMapper;
+    private final IEventDTO eventMapper;
     private static final Logger LOGGER = LogManager.getLogger();
+    private final ProposalGenerator proposalGenerator;
+
     /**
      * Constructor
      *
-     * @param formatter   : the grid formatter
-     * @param view        : the view
-     * @param calendar    : calendar
-     * @param request     : the reservation request
-     * @param eventMapper : the event mapper
+     * @param formatter         : the grid formatter
+     * @param view              : the view
+     * @param calendar          : calendar
+     * @param request           : the reservation request
+     * @param eventMapper       : the event mapper
+     * @param proposalGenerator : the proposal generator
      */
-    public Presenter(GridFormatter formatter, IView view, ICalendar calendar, ReservationRequest request, DTO eventMapper){
+    public Presenter(PresenterFormatter formatter, IView view, ICalendar calendar, ReservationRequest request, IEventDTO eventMapper, ProposalGenerator proposalGenerator){
         this.formatter = formatter;
         this.view = view;
         this.calendar = calendar;
         this.request = request;
         this.eventMapper = eventMapper;
+        this.proposalGenerator = proposalGenerator;
         this.date = LocalDate.now().toString();
     }
     /**
@@ -69,14 +71,18 @@ public class Presenter {
             case 3:
                 Event event = findReservation();
                 if(event != null){
-                    EventDTO eventDTO = eventMapper.eventToEventDTO(event);
-                    StringBuilder formatedEvent = formatEvent(eventDTO);
-                    view.displayEvent(formatedEvent);
+                    ReservationDatas reservationDatas = eventMapper.eventToEventDTO(event);
+                    StringBuilder formattedEvent = formatter.formatEvent(reservationDatas);
+                    view.displayEvent(formattedEvent);
                 }else {
                     System.out.println("Aucune correspondance trouvée!");
                 }
             break;
             case 4:
+                List<Proposal> proposals = generetedProposal();
+                view.displayProposals(formatter.formatedProposals(proposals));
+                break;
+            case 5:
                 System.out.println("Fin du programme!");
                 break;
         }
@@ -99,23 +105,24 @@ public class Presenter {
             setDate(newDate);
             System.out.println("Encoder l'heure de debut (HH:MM) : ");
             String start = reader.readLine();
-            while (!isValidTime(start)){
+            while (isValidTime(start)){
                 System.out.println("Encoder une heure valide! (HH:MM) : ");
                 start = reader.readLine();
             }
             LocalTime startTime = LocalTime.parse(start);
             System.out.println("Encoder l'heure de fin (HH:MM) : ");
             String end = reader.readLine();
-            while (!isValidTime(end)){
+            while (isValidTime(end)){
                 System.out.println("Encoder une heure valide! (HH:MM) : ");
                 end = reader.readLine();
             }
             LocalTime endTime = LocalTime.parse(end);
+            blabla result = new blabla(startTime, endTime);
             System.out.println("Encoder la description de la reservation : ");
             String description = reader.readLine();
             System.out.println("Encoder le nombre de personne : ");
             String nbrePerson = reader.readLine();
-            Reservation reservation = new Reservation(idRoom, matricule, LocalDate.parse(date), new Slot(startTime, endTime), description, summary, Integer.parseInt(nbrePerson));
+            Reservation reservation = new Reservation(idRoom, matricule, LocalDate.parse(date), new Slot(result.startTime(), result.endTime()), description, summary, Integer.parseInt(nbrePerson));
             try{
                 if(request.isValidReservation(reservation)){
                     request.addReservation(reservation);
@@ -126,7 +133,7 @@ public class Presenter {
                 }
             }catch (NotFoundUserException | NotFoundRoomException | OutOfCapacityException | OccupiedException e) {
                 LOGGER.error(e.getMessage());
-                System.out.println(e.getMessage());;
+                System.out.println(e.getMessage());
             }
         }catch (IOException e) {
             LOGGER.error("Erreur : Vous devez saisir un entier.", e.getMessage());
@@ -134,10 +141,13 @@ public class Presenter {
         }
     }
 
+    private record blabla(LocalTime startTime, LocalTime endTime) {
+    }
+
     private boolean isValidTime(String time){
-        String regEx = "^([0-9]|0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]$";
+        String regEx = "^(0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]$";
         Pattern pattern = Pattern.compile(regEx);
-        return pattern.matcher(time).matches();
+        return !pattern.matcher(time).matches();
     }
 
     public String encodeDate() {
@@ -154,14 +164,6 @@ public class Presenter {
 
         }
         return date;
-    }
-
-    private LocalDate formatedDate(String date){
-        String [] valeurs = date.split("-");
-        int year = Integer.parseInt(valeurs[0].trim());
-        int month = Integer.parseInt(valeurs[1].trim());
-        int day = Integer.parseInt(valeurs[2].trim());
-        return LocalDate.of(year, month, day);
     }
 
     private boolean isValidDate(String date) {
@@ -196,14 +198,14 @@ public class Presenter {
             setDate(newDate);
             System.out.println("Encoder l'heure de debut (HH:MM) : ");
             String start = reader.readLine();
-            while (!isValidTime(start)){
+            while (isValidTime(start)){
                 System.out.println("Encoder une heure valide! (HH:MM) : ");
                 start = reader.readLine();
             }
             LocalTime startTime = LocalTime.parse(start);
             System.out.println("Encoder l'heure de fin (HH:MM) : ");
             String end = reader.readLine();
-            while (!isValidTime(end)){
+            while (isValidTime(end)){
                 System.out.println("Encoder une heure valide! (HH:MM) : ");
                 end = reader.readLine();
             }
@@ -211,7 +213,7 @@ public class Presenter {
             Slot slot = new Slot(startTime, endTime);
             System.out.println("Encoder l'id de la salle : ");
             String idRoom = reader.readLine();
-            return calendar.checkReservation(formatedDate(date), idRoom, slot);
+            return calendar.checkReservation(formatter.formatedDate(date), idRoom, slot);
         }catch (IOException e) {
             LOGGER.error("Erreur : Vous devez saisir un entier.", e.getMessage());
 
@@ -219,19 +221,26 @@ public class Presenter {
         return null;
     }
 
-    private StringBuilder formatEvent(EventDTO eventDTO){
-        StringBuilder builder = new StringBuilder();
-        String room = "Salle : " + eventDTO.room()+"\n";
-        builder.append(room);
-        String date = "Date : "+ eventDTO.dateHeure()+"\n";
-        builder.append(date);
-        String description = "Description : "+eventDTO.description()+"\n";
-        builder.append(description);
-        String user = "Responsable : "+eventDTO.user();
-        builder.append(user);
-        return builder;
-    }
+    public List<Proposal> generetedProposal(){
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(System.in))) {
+            System.out.println("Encoder la date de la reservation à consulter (YYYY-MM-DD) : ");
+            String newDate = reader.readLine();
+            while (!isValidDate(newDate)) {
+                System.out.println("Encoder une date valide! (YYYY-MM-DD) : ");
+                newDate = reader.readLine();
+            }
+            System.out.println("Encoder le nombre de personne : ");
+            int nbPerson = Integer.parseInt(reader.readLine());
+            System.out.println("Encoder la durée : ");
+            Duration duration = Duration.ofHours(Integer.parseInt(reader.readLine()));
+            return proposalGenerator.generateProposals(nbPerson, LocalDate.parse(newDate), duration);
 
+        }catch (IOException e) {
+            LOGGER.error("Erreur : Vous devez saisir un entier.", e.getMessage());
+
+        }
+        return null;
+    }
 
     public IView getView(){
         return view;
