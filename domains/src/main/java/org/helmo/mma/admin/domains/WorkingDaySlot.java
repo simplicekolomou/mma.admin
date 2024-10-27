@@ -14,6 +14,7 @@ import java.util.List;
  */
 public class WorkingDaySlot implements IWorkingDaySlot {
     private final List<Event> events;
+    private final int nbSlot = 18;
 
     /**
      * Constructor
@@ -22,7 +23,6 @@ public class WorkingDaySlot implements IWorkingDaySlot {
      */
     public WorkingDaySlot(List<Event> events){
         this.events = events;
-        generateSlots();
     }
 
     /**
@@ -33,8 +33,7 @@ public class WorkingDaySlot implements IWorkingDaySlot {
     public List<Slot> generateSlots(){
         List<Slot> slots = new ArrayList<>();
         LocalTime startTime = LocalTime.of(8, 0);
-        int NB_SOLOTS = 18;
-        for(int i = 0; i < NB_SOLOTS; i++){
+        for(int i = 0; i < nbSlot; i++){
             LocalTime endTime = startTime.plusMinutes(30);
             slots.add(new Slot(startTime, endTime));
             startTime = endTime;
@@ -42,6 +41,7 @@ public class WorkingDaySlot implements IWorkingDaySlot {
         return slots;
     }
 
+    @Override
     public List<Slot> generateSlots(LocalTime start, LocalTime end){
         List<Slot> slots = new ArrayList<>();
         // Tant que l'heure de début est avant l'heure de fin
@@ -57,7 +57,7 @@ public class WorkingDaySlot implements IWorkingDaySlot {
         return slots;
     }
 
-    private String formatSlot(Slot slot) {
+    /*private String formatSlot(Slot slot) {
         String timeString = slot.start().toString().substring(0, 5);
         String hour = timeString.substring(0, 2);
         String minute = timeString.substring(3, 5);
@@ -67,9 +67,9 @@ public class WorkingDaySlot implements IWorkingDaySlot {
         } else {
             return hour + "h30";
         }
-    }
+    }*/
 
-    @Override
+    /*@Override
     public boolean isSlotAvailable(LocalDate date, Slot slot) {
         for (Event event : events) {
             if (event.date().equals(date) && slot.start().equals(event.slot().start()) || slot.end().equals(event.slot().end())) {
@@ -77,5 +77,5 @@ public class WorkingDaySlot implements IWorkingDaySlot {
             }
         }
         return true;
-    }
+    }*/
 }

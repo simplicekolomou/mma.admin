@@ -13,12 +13,24 @@ import org.helmo.mma.admin.domains.services.IEventDTO;
 import java.time.LocalTime;
 import java.util.Map;
 
+/**
+ * This class validates a reservation request.
+ */
 public class ReservationRequest {
     private final AllRooms rooms;
     private final AllUsers users;
     private final ICalendarRepository calendarRepo;
     private final ICalendar calendar;
     private final IEventDTO mapper;
+
+    /**
+     * Constructor
+     * @param calendar : the room schedule for today
+     * @param rooms : an instance of the AllRooms class, which loads the list of rooms.
+     * @param users : an instance of the AllUsers class, which loads the list of users.
+     * @param calendarRepository : the calendarRepository, which loads the day's events.
+     * @param mapper : the mapper, which maps a reservation to an event prior to storage.
+     */
     public ReservationRequest(ICalendar calendar, AllRooms rooms, AllUsers users, ICalendarRepository calendarRepository, IEventDTO mapper){
         this.rooms = rooms;
         this.calendarRepo = calendarRepository;
@@ -27,16 +39,19 @@ public class ReservationRequest {
         this.mapper = mapper;
     }
 
+    /**
+     * This method validates the reservation
+     * @param reservation : the reservation to be valideted
+     * @return : return true if reservation is valid, false otherwise
+     * @throws NotFoundUserException : may throw the NotFoundUserException if the user does not exist.
+     * @throws NotFoundRoomException : may throw the NotFoundUserException if the room does not exist.
+     * @throws OutOfCapacityException : may throw OutOfCapacityException if the room does not have sufficient capacity
+     * @throws OccupiedException : may throw OccupiedException if the room is occupied
+     */
     public boolean isValidReservation(Reservation reservation) throws NotFoundUserException, NotFoundRoomException, OutOfCapacityException, OccupiedException {
-        if(!isUserExists(reservation)){
-            throw new NotFoundUserException("Matricule inconnu");
-        }
-        if(!isRoomExists(reservation)){
-            throw new NotFoundRoomException("Salle inconnue");
-        }
-        if(!isCapacitySufficient(reservation.idRoom(), reservation.nbPersonne())){
-            throw new OutOfCapacityException("Capacité insuffisante");
-        }
+        isExistingUser(reservation);
+        isExistingRoom(reservation);
+        isCapacitySufficient(reservation.idRoom(), reservation.nbPersonne());
         if(!isRoomAvailable(reservation)){
             throw new OccupiedException("Crénau déjà occupé");
         }
@@ -77,29 +92,42 @@ public class ReservationRequest {
     }
 
 
-    private boolean isUserExists(Reservation reservation){
+    private boolean isExistingUser(Reservation reservation) throws NotFoundUserException {
         for(User user:users.getUsers()){
             if(user.matricule().equals(reservation.matricule())){
                 return true;
             }
         }
-        return false;
+        throw new NotFoundUserException("Matricule inconnu");
     }
 
-    private boolean isRoomExists(Reservation reservation){
+    private boolean isExistingRoom(Reservation reservation) throws NotFoundRoomException {
         for(Room room:rooms.getRooms()){
             if(room.idRoom().equals(reservation.idRoom())){
                 return true;
             }
         }
-        return false;
+        throw new NotFoundRoomException("Salle inconnue");
     }
 
-    public boolean isCapacitySufficient(String idRoom, int nbPersonne){
+    /**
+     * This method checks whether the room has sufficient capacity.
+     * @param idRoom : room's id
+     * @param nbPersonne : number of participants
+     * @return : returns true if the room has sufficient capacity, false otherwise.
+     */
+    public boolean isCapacitySufficient(String idRoom, int nbPersonne) throws OutOfCapacityException {
         Room room = rooms.getRoomById(idRoom);
-        return room.capacity() >= nbPersonne;
+        if (room.capacity() >= nbPersonne) {
+            return true;
+        }
+        throw new OutOfCapacityException("Capacité insuffisante");
     }
 
+    /**
+     * This method add a reservation
+     * @param reservation : the reservation to be add
+     */
     public void addReservation(Reservation reservation) {
         Event event = mapper.reservationToEvent(reservation);
         calendarRepo.addEvent(event);

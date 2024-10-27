@@ -8,10 +8,23 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 
+/**
+ * This class generates booking proposals for a given date, room,
+ * duration and number of people.
+ */
+
 public class ProposalGenerator {
     private final ICalendar calendar;
     private final AllRooms rooms;
     private final IWorkingDaySlot workingDaySlot;
+
+    /**
+     * Constructor
+     * @param calendar : that day's calendar for rooms with a capacity equal to
+     * or greater than the number of people.
+     * @param rooms : an instance of AllRoom, which loads all the rooms.
+     * @param workingDaySlot : an instance of WorkingDaySlots that generates time slots..
+     */
     public ProposalGenerator(ICalendar calendar, AllRooms rooms, IWorkingDaySlot workingDaySlot){
         this.calendar = calendar;
         this.rooms = rooms;
@@ -28,7 +41,15 @@ public class ProposalGenerator {
         return sufficientCapacities;
     }
 
-    public Map<Room, Map<LocalDate, List<Slot>>> findAvailableRooms(int nbPerson, LocalDate requestedDate, int daysToCheck) {
+    /**
+     *This method searches for rooms with a capacity equal
+     *  to or greater than the number of people.
+     * @param nbPerson : number of reservation participants
+     * @param requestedDate : reservation date
+     * @param daysToCheck : the number of days to extend the search after the desired date.
+     * @return : return a Map<Room, Map<LocalDate, List<Slot>>> containing available rooms with sufficient capacity.
+     */
+    private Map<Room, Map<LocalDate, List<Slot>>> findAvailableRoomsWithCapacityGreaterOrEqualToNbPerson(int nbPerson, LocalDate requestedDate, int daysToCheck) {
         List<Room> sufficientCapacityRooms = sufficientCapacities(nbPerson);
         Map<Room, Map<LocalDate, List<Slot>>> roomAndAvailabilities = new HashMap<>();
 
@@ -60,15 +81,29 @@ public class ProposalGenerator {
     }
 
 
+    /**
+     * This method calculates the number of slots in a duration.
+     * @param duration : the duration
+     * @return : return an integer which is the number of slots
+     * in the duration passed in parameter.
+     */
     public int numberOfSlots(Duration duration){
         long totalDuration = duration.toMinutes();
         return (int) (totalDuration / 30);
     }
 
+    /**
+     * This method generates booking proposals for the user based
+     * on the number of people for a given date.
+     * @param nbPerson : the number of participants in the reservation
+     * @param requestedDate : the date for which you wish to reserve
+     * @param duration : duration of reservation
+     * @return : the list of the 5 best proposals.
+     */
     public List<Proposal> generateProposals(int nbPerson, LocalDate requestedDate, Duration duration) {
-        int DAYS_TO_CHECK = 3;
+        int daysToCheck = 3;
 
-        Map<Room, Map<LocalDate, List<Slot>>> roomAndAvailabilities = findAvailableRooms(nbPerson, requestedDate, DAYS_TO_CHECK);
+        Map<Room, Map<LocalDate, List<Slot>>> roomAndAvailabilities = findAvailableRoomsWithCapacityGreaterOrEqualToNbPerson(nbPerson, requestedDate, daysToCheck);
         List<Proposal> proposals = new ArrayList<>();
 
         for (Map.Entry<Room, Map<LocalDate, List<Slot>>> roomEntry : roomAndAvailabilities.entrySet()) {
@@ -129,8 +164,16 @@ public class ProposalGenerator {
         return Duration.between(startSlot.start(), endSlot.end());
     }
 
-
-
+    /**
+     * This method calculates the score for each proposal, then applies a weighting to it.
+     * @param requestedDate : the date for which you wish to reserve
+     * @param requestedDuration : duration of reservation
+     * @param requestedCapacity : number of participants
+     * @param availableDate : date of room availability.
+     * @param availableDuration : room availability period
+     * @param roomCapacity : capacity of room
+     * @return : returns a double which is the score of the proposition.
+     */
     public double calculateScore(LocalDate requestedDate, Duration requestedDuration, int requestedCapacity, LocalDate availableDate, Duration availableDuration, int roomCapacity) {
         // Critère 1: Proximité de la date (plus c'est proche, mieux c'est)
         long dateDifference = ChronoUnit.DAYS.between(requestedDate, availableDate);
@@ -152,5 +195,4 @@ public class ProposalGenerator {
         // Pondération des scores
         return (0.5 * dateScore) + (0.2 * durationScore) + (0.3 * capacityScore);
     }
-
 }

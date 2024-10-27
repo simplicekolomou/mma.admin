@@ -3,17 +3,12 @@ package org.helmo.mma.admin.domains;
 import org.helmo.mma.admin.domains.entities.Room;
 import org.helmo.mma.admin.domains.services.ICalendar;
 import org.helmo.mma.admin.domains.services.IWorkingDaySlot;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 
 import java.io.IOException;
 import java.lang.reflect.Method;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -71,16 +66,27 @@ class ProposalGeneratorTest {
     }
 
     @Test
-    void should_return_correct_availability() {
+    void generateProposalsShouldReturnCorrectProposals() {
+        // Configuration des mocks pour les salles disponibles et leur capacité
         when(roomsMock.getRooms()).thenReturn(Collections.singletonList(room1));
+
+        // Mocks pour générer des créneaux horaires disponibles
+        Slot slot1 = new Slot(LocalTime.of(9, 0), LocalTime.of(9, 30));
+        Slot slot2 = new Slot(LocalTime.of(9, 30), LocalTime.of(10, 0));
         when(workingDaySlotMock.generateSlots()).thenReturn(Arrays.asList(slot1, slot2));
-        when(calendarMock.isRoomsAvailable(room1.idRoom(), requestedDate, new Slot(LocalTime.of(9, 0), LocalTime.of(9, 30)))).thenReturn(true);
-        when(calendarMock.isRoomsAvailable(room2.idRoom(), requestedDate, new Slot(LocalTime.of(9, 30), LocalTime.of(10, 0)))).thenReturn(false);
 
-        Map<Room, Map<LocalDate, List<Slot>>> result = generator.findAvailableRooms(5, requestedDate, 1);
+        // Mocks pour la disponibilité des créneaux
+        when(calendarMock.isRoomsAvailable(room1.idRoom(), requestedDate, slot1)).thenReturn(true);
+        when(calendarMock.isRoomsAvailable(room1.idRoom(), requestedDate, slot2)).thenReturn(true);
 
-        assertEquals(1, result.size());
-        System.out.println(result.get(room1).get(requestedDate));
+        // Appel de la méthode à tester
+        List<Proposal> proposals = generator.generateProposals(5, requestedDate, Duration.ofMinutes(60));
+
+        // Vérifications
+        assertEquals(1, proposals.size());
+        assertEquals("LC1", proposals.get(0).idRoom());
+        assertEquals(requestedDate, proposals.get(0).date());
+        assertEquals(new Slot(LocalTime.of(9, 0), LocalTime.of(10, 0)), proposals.get(0).slot());
     }
 
     @Test
@@ -93,7 +99,6 @@ class ProposalGeneratorTest {
         // Mock des salles
         when(roomsMock.getRooms()).thenReturn(Collections.singletonList(room1));
 
-        // Mock des créneaux disponibles
         // Ajout d'un créneau qui commence à 9h00
         Slot slot3 = new Slot(LocalTime.of(9, 0), LocalTime.of(10, 0));
         when(workingDaySlotMock.generateSlots()).thenReturn(Arrays.asList(slot1, slot2, slot3));
@@ -110,7 +115,7 @@ class ProposalGeneratorTest {
         assertEquals(1, proposals.size());
         assertEquals("LC1", proposals.get(0).idRoom());
         assertEquals(requestedDate, proposals.get(0).date());
-        // Vérifiez que le créneau est bien celui attendu
+
         // Ici, on attend le créneau de 60 minutes qui commence à 9h00
         assertEquals(new Slot(LocalTime.of(8, 0), LocalTime.of(10, 0)), proposals.get(0).slot());
     }

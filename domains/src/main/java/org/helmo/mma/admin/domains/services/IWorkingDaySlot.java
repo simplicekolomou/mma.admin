@@ -10,5 +10,5 @@ import java.util.Map;
 public interface IWorkingDaySlot {
     List<Slot> generateSlots();
     List<Slot> generateSlots(LocalTime start, LocalTime end);
-    boolean isSlotAvailable(LocalDate date, Slot slot);
+    //boolean isSlotAvailable(LocalDate date, Slot slot);
 }

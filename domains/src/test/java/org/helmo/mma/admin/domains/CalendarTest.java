@@ -4,7 +4,6 @@ import org.helmo.mma.admin.domains.entities.Event;
 import org.helmo.mma.admin.domains.entities.Room;
 import org.helmo.mma.admin.domains.services.ICalendarRepository;
 import org.helmo.mma.admin.domains.services.IWorkingDaySlot;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -90,7 +89,7 @@ class CalendarTest {
     void should_return_event_when_exists() {
         when(repositoryMock.getEvent(date, room.idRoom(), slot)).thenReturn(event);
 
-        Event result = calendar.checkReservation(date, room.idRoom(), slot);
+        Event result = calendar.searchReservation(date, room.idRoom(), slot);
 
         assertEquals(event, result);
     }
@@ -98,7 +97,7 @@ class CalendarTest {
     void should_return_null_when_not_exists() {
         when(repositoryMock.getEvent(date, room.idRoom(), slot)).thenReturn(null);
 
-        Event result = calendar.checkReservation(date, room.idRoom(), slot);
+        Event result = calendar.searchReservation(date, room.idRoom(), slot);
 
         assertNull(result);
     }
