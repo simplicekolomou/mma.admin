@@ -17,22 +17,26 @@ public class View implements IView {
     }
 
     @Override
-    public int menu() {
-        Scanner sc = new Scanner(System.in);
-        System.out.println("1. Disponibilité pour une autre date");
-        System.out.println("2. Encoder une reservation");
-        System.out.println("3. Consulter une reservation");
-        System.out.println("4. Chercher une disponible");
-        System.out.println("5. Quitter");
-        System.out.print("Votre choix : ");
-        while(true){
-            if(sc.hasNextInt()){
-                return sc.nextInt();
-            }else{
-                System.out.println("Entrée invalide! Veuillez choisir entre 1 et 2.");
-                sc.next();
+    public int menu(Scanner sc) {
+        int choice;
+        do {
+            System.out.println("1. Disponibilité pour une autre date");
+            System.out.println("2. Encoder une reservation");
+            System.out.println("3. Consulter une reservation");
+            System.out.println("4. Chercher une disponible");
+            System.out.println("5. Quitter");
+            System.out.print("Votre choix : ");
+            while (!sc.hasNextInt()) {
+                System.out.println("Entrée invalide! Veuillez choisir entre 1 et 5.");
+                sc.next(); // Clear the invalid input
+                System.out.print("Votre choix : ");
             }
-        }
+            choice = sc.nextInt();
+            if (choice < 1 || choice > 5) {
+                System.out.println("Entrée invalide! Veuillez choisir entre 1 et 5.");
+            }
+        } while (choice < 1 || choice > 5);
+        return choice;
     }
     @Override
     public void displayEvent(StringBuilder event){

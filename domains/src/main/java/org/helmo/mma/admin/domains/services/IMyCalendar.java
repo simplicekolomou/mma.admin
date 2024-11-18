@@ -11,7 +11,7 @@ import java.util.Map;
 /**
  * This interface provides methods for managing the calendar.
  */
-public interface ICalendar {
+public interface IMyCalendar {
     Map<String, Map<Slot, Boolean>> buildCalendar(LocalDate date, List<Room> rooms);
     List<Slot> getSlots();
     Event searchReservation(LocalDate date, String idRoom, Slot slot);

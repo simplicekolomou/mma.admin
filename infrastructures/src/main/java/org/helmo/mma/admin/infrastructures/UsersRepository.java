@@ -23,15 +23,15 @@ public class UsersRepository extends CsvRepository<User> {
      */
     @Override
     protected User parseElement(String line) {
-        User user = null;
+        User user;
         String[] fields = line.split(",");
-        if(fields.length > 2){
+        if (fields.length <= 2) {
+            throw new ArrayIndexOutOfBoundsException("Le nombre de colonne n'est pas correct");
+        } else {
             String matricule = fields[0].trim();
             String name = fields[1].trim();
             String email = fields[2].trim();
             user = new User(name, matricule, email);
-        }else {
-            throw new ArrayIndexOutOfBoundsException("Le nombre de colonne n'est pas correct");
         }
         return user;
     }

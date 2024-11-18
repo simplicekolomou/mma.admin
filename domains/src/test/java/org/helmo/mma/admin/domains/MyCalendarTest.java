@@ -18,12 +18,12 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-class CalendarTest {
+class MyCalendarTest {
     @Mock
     private IWorkingDaySlot workingDaySlotMock;
     @Mock
     private ICalendarRepository repositoryMock;
-    private Calendar calendar;
+    private MyCalendar calendar;
     private LocalDate date;
     private Room room;
     private Slot slot;
@@ -33,21 +33,21 @@ class CalendarTest {
     void setUp() {
         workingDaySlotMock = mock(IWorkingDaySlot.class);
         repositoryMock = mock(ICalendarRepository.class);
-        calendar = new Calendar(workingDaySlotMock, repositoryMock);
+        calendar = new MyCalendar(workingDaySlotMock, repositoryMock);
         date = LocalDate.now();
         room = new Room("Room1", "Meeting Room", 10);
         slot = new Slot(LocalTime.of(9, 0), LocalTime.of(9, 30));
-        event = new Event(room.idRoom(), "example@gamil.com", "", "", date, new Slot(slot.start(), slot.end()), "Meeting", "");
+        event = new Event(room.idRoom(), "example@gamil.com", "", "", date, new Slot(slot.start(), slot.end()), "Meeting");
     }
 
     @Test
     void should_build_calendar_and_return_availabilityMap() {
         // Préparation des slots de travail
-        List<Slot> slots = Arrays.asList(slot);
+        List<Slot> slots = Collections.singletonList(slot);
         when(workingDaySlotMock.generateSlots()).thenReturn(slots);
 
         // Préparation des salles
-        List<Room> rooms = Arrays.asList(room);
+        List<Room> rooms = Collections.singletonList(room);
 
         // Simulation de disponibilité de la salle
         when(repositoryMock.loadRoomEventForADate(anyString(), any())).thenReturn(Collections.emptyList());
@@ -72,10 +72,10 @@ class CalendarTest {
     void should_return_false_when_events_overlaps() {
         // Simulation du comportement de loadRoomEventForADate pour retourner l'événement en question
         when(repositoryMock.loadRoomEventForADate(room.idRoom(), date))
-                .thenReturn(Arrays.asList(event));
+                .thenReturn(Collections.singletonList(event));
 
         // Simulation de generateSlots pour qu'il retourne des créneaux incluant celui du slot de test
-        List<Slot> overlappingSlots = Arrays.asList(slot);
+        List<Slot> overlappingSlots = Collections.singletonList(slot);
         when(workingDaySlotMock.generateSlots(slot.start(), slot.end()))
                 .thenReturn(overlappingSlots);
 
@@ -123,10 +123,9 @@ class CalendarTest {
                 "",
                 date,
                 new Slot(slot.start(), slot.end()),
-                "Other Meeting",
-                ""
+                "Other Meeting"
         );
-        when(repositoryMock.loadRoomEventForADate(anyString(), any())).thenReturn(Arrays.asList(differentRoomEvent));
+        when(repositoryMock.loadRoomEventForADate(anyString(), any())).thenReturn(List.of(differentRoomEvent));
 
         // La salle doit être disponible car l'événement est dans une autre salle
         boolean isAvailable = calendar.isRoomsAvailable(room.idRoom(), date, slot);
@@ -144,10 +143,9 @@ class CalendarTest {
                 "",
                 date,
                 new Slot(slot.end().plusMinutes(1), slot.end().plusHours(1)),
-                "Non-overlapping Meeting",
-                ""
+                "Non-overlapping Meeting"
         );
-        when(repositoryMock.loadRoomEventForADate(room.idRoom(), date)).thenReturn(Arrays.asList(nonOverlappingEvent));
+        when(repositoryMock.loadRoomEventForADate(room.idRoom(), date)).thenReturn(List.of(nonOverlappingEvent));
 
         // Simulation pour les créneaux générés (aucun chevauchement avec nonOverlappingEvent)
         when(workingDaySlotMock.generateSlots(slot.start(), slot.end())).thenReturn(List.of(slot));
@@ -160,7 +158,7 @@ class CalendarTest {
 
     @Test
     void should_return_list_of_generated_slots() {
-        List<Slot> slots = Arrays.asList(slot);
+        List<Slot> slots = Collections.singletonList(slot);
         when(workingDaySlotMock.generateSlots()).thenReturn(slots);
 
         List<Slot> result = calendar.getSlots();

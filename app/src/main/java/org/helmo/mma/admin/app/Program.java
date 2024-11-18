@@ -16,7 +16,7 @@ import org.helmo.mma.admin.domains.entities.Room;
 import org.helmo.mma.admin.domains.entities.User;
 import org.helmo.mma.admin.domains.services.IEventDTO;
 import org.helmo.mma.admin.domains.services.ICSVRepository;
-import org.helmo.mma.admin.domains.services.ICalendar;
+import org.helmo.mma.admin.domains.services.IMyCalendar;
 import org.helmo.mma.admin.domains.services.ICalendarRepository;
 import org.helmo.mma.admin.infrastructures.CalendarRepository;
 import org.helmo.mma.admin.infrastructures.RoomRepository;
@@ -72,7 +72,7 @@ public class Program {
                 userRepo = new UsersRepository(usersFile);
                 calendarRepo = new CalendarRepository(calendarFilePath);
             }catch (InvalidPathException e){
-                LOGGER.error("Erreur dans le chemin du fichier", e.getMessage());
+                LOGGER.error("Erreur dans le chemin du fichier" + e.getMessage());
                 System.out.println(e.getMessage());
             }
             if(roomsRepo != null && calendarRepo != null){
@@ -83,8 +83,8 @@ public class Program {
                 //Chargement des évènements d'aujourd'hui(par défaut)
                 List<Event> events = calendarRepo.loadEventsForToday(LocalDate.now());
                 //Construction des crénaux
-                WorkingDaySlot workingDaySlots = new WorkingDaySlot(events);
-                ICalendar calendar = new Calendar(workingDaySlots, calendarRepo);
+                WorkingDaySlot workingDaySlots = new WorkingDaySlot();
+                IMyCalendar calendar = new MyCalendar(workingDaySlots, calendarRepo);
                 PresenterFormatter formatter = new PresenterFormatter(calendar, rooms);
                 IEventDTO mapper = new EventMapper(users, rooms);
                 ReservationRequest request = new ReservationRequest(calendar, rooms, users, calendarRepo, mapper);
@@ -96,7 +96,7 @@ public class Program {
                 presenter.menu();
             }
         }catch (OptionException e){
-            LOGGER.error("Argument de lancement du programme incorrect!", e.getMessage());
+            LOGGER.error("Argument de lancement du programme incorrect!" + e.getMessage());
             System.out.println("Problème lors de la convertion du paramètre!");
         }
     }

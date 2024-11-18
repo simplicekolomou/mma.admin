@@ -6,7 +6,7 @@ import org.helmo.mma.admin.domains.exceptions.NotFoundRoomException;
 import org.helmo.mma.admin.domains.exceptions.NotFoundUserException;
 import org.helmo.mma.admin.domains.exceptions.OccupiedException;
 import org.helmo.mma.admin.domains.exceptions.OutOfCapacityException;
-import org.helmo.mma.admin.domains.services.ICalendar;
+import org.helmo.mma.admin.domains.services.IMyCalendar;
 import org.helmo.mma.admin.domains.entities.User;
 import org.helmo.mma.admin.domains.services.IEventDTO;
 import org.helmo.mma.admin.domains.services.ICalendarRepository;
@@ -31,7 +31,7 @@ class ReservationRequestTest {
     @Mock
     private ICalendarRepository calendarRepoMock;
     @Mock
-    private ICalendar calendarMock;
+    private IMyCalendar calendarMock;
     @Mock
     private IEventDTO mapperMock;
 
@@ -50,13 +50,13 @@ class ReservationRequestTest {
         roomsMock = mock(AllRooms.class);
         usersMock = mock(AllUsers.class);
         calendarRepoMock = mock(ICalendarRepository.class);
-        calendarMock = mock(ICalendar.class);
+        calendarMock = mock(IMyCalendar.class);
         mapperMock = mock(IEventDTO.class);
         request = new ReservationRequest(calendarMock, roomsMock, usersMock, calendarRepoMock, mapperMock);
         user = mock(User.class);
         room = mock(Room.class);
         event = mock(Event.class);
-        reservation = new Reservation("LB1", "A12345", LocalDate.now(),  new Slot(LocalTime.of(9, 0), LocalTime.of(10, 0)), "", "", 6);
+        reservation = new Reservation("LB1", "A12345", LocalDate.now(),  new Slot(LocalTime.of(9, 0), LocalTime.of(10, 0)), "", 6);
     }
 
     @Test

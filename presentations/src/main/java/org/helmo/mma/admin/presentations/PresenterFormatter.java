@@ -4,17 +4,17 @@ import org.helmo.mma.admin.domains.AllRooms;
 import org.helmo.mma.admin.domains.Proposal;
 import org.helmo.mma.admin.domains.ReservationDatas;
 import org.helmo.mma.admin.domains.Slot;
-import org.helmo.mma.admin.domains.services.ICalendar;
+import org.helmo.mma.admin.domains.services.IMyCalendar;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 
 public class PresenterFormatter {
-    private final ICalendar calendar;
+    private final IMyCalendar calendar;
     private final AllRooms rooms;
 
-    public PresenterFormatter(ICalendar calendar, AllRooms rooms){
+    public PresenterFormatter(IMyCalendar calendar, AllRooms rooms){
         this.calendar = calendar;
         this.rooms = rooms;
     }

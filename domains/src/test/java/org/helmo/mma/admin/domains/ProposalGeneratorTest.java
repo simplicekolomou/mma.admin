@@ -1,7 +1,7 @@
 package org.helmo.mma.admin.domains;
 
 import org.helmo.mma.admin.domains.entities.Room;
-import org.helmo.mma.admin.domains.services.ICalendar;
+import org.helmo.mma.admin.domains.services.IMyCalendar;
 import org.helmo.mma.admin.domains.services.IWorkingDaySlot;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,7 +15,6 @@ import java.time.LocalTime;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -24,7 +23,7 @@ import static org.mockito.Mockito.when;
 
 class ProposalGeneratorTest {
     @Mock
-    private ICalendar calendarMock;
+    private IMyCalendar calendarMock;
     @Mock
     private AllRooms roomsMock;
     @Mock
@@ -38,7 +37,7 @@ class ProposalGeneratorTest {
 
     @BeforeEach
     void setUp() throws IOException {
-        calendarMock = mock(ICalendar.class);
+        calendarMock = mock(IMyCalendar.class);
         roomsMock = mock(AllRooms.class);
         workingDaySlotMock = mock(IWorkingDaySlot.class);
         generator = new ProposalGenerator(calendarMock, roomsMock, workingDaySlotMock);

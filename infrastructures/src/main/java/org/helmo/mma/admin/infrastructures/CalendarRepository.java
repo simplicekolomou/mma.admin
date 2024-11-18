@@ -26,7 +26,6 @@ import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -155,12 +154,11 @@ public class CalendarRepository implements ICalendarRepository {
         LocalDate date = extractDate(vEvent);
         Slot slot = extractSlot(vEvent);
         String description = getPropertyValue(vEvent, "description");
-        String summary = getPropertyValue(vEvent, "summary");
         Organizer organizer = (Organizer) vEvent.getProperty(Property.ORGANIZER).get();
         String email = organizer.getCalAddress().toString();
         String name = extractOrganizerName(organizer);
 
-        return new Event(idRoom, email, name, matricule, date, slot, description, summary);
+        return new Event(idRoom, email, name, matricule, date, slot, description);
     }
 
     private String extractMatricule(VEvent vEvent) {
@@ -263,15 +261,12 @@ public class CalendarRepository implements ICalendarRepository {
         LocalDateTime startDateTime = LocalDateTime.of(event.date(), event.slot().start());
         LocalDateTime endDateTime = LocalDateTime.of(event.date(), event.slot().end());
         VEvent vEvent = new VEvent();
-
         vEvent.add(createUid(event, vEvent));
         vEvent.add(createDtStart(startDateTime));
         vEvent.add(createDtEnd(endDateTime));
         vEvent.add(createDescription(event.description()));
         vEvent.add(createLocation(event.idRoom()));
         vEvent.add(createOrganizer(event));
-        vEvent.add(createSummary(event.summary()));
-
         return vEvent;
     }
 
@@ -303,9 +298,5 @@ public class CalendarRepository implements ICalendarRepository {
         Organizer organizer = new Organizer(email);
         organizer.add(new Cn(event.name()));
         return organizer;
-    }
-
-    private Summary createSummary(String summary) {
-        return new Summary(summary);
     }
 }

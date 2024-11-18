@@ -1,6 +1,6 @@
 package org.helmo.mma.admin.domains;
 import org.helmo.mma.admin.domains.entities.Room;
-import org.helmo.mma.admin.domains.services.ICalendar;
+import org.helmo.mma.admin.domains.services.IMyCalendar;
 import org.helmo.mma.admin.domains.services.IWorkingDaySlot;
 
 import java.time.Duration;
@@ -14,7 +14,7 @@ import java.util.*;
  */
 
 public class ProposalGenerator {
-    private final ICalendar calendar;
+    private final IMyCalendar calendar;
     private final AllRooms rooms;
     private final IWorkingDaySlot workingDaySlot;
 
@@ -25,7 +25,7 @@ public class ProposalGenerator {
      * @param rooms : an instance of AllRoom, which loads all the rooms.
      * @param workingDaySlot : an instance of WorkingDaySlots that generates time slots..
      */
-    public ProposalGenerator(ICalendar calendar, AllRooms rooms, IWorkingDaySlot workingDaySlot){
+    public ProposalGenerator(IMyCalendar calendar, AllRooms rooms, IWorkingDaySlot workingDaySlot){
         this.calendar = calendar;
         this.rooms = rooms;
         this.workingDaySlot = workingDaySlot;

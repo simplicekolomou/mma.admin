@@ -9,8 +9,7 @@ import java.time.LocalDate;
  * @param date : reservation's date
  * @param slot : reservation's
  * @param description : reservation's description
- * @param summary : reservation's summary
  * @param nbPersonne : number of participants of reservation
  */
-public record Reservation(String idRoom, String matricule, LocalDate date, Slot slot, String description, String summary, int nbPersonne) {
+public record Reservation(String idRoom, String matricule, LocalDate date, Slot slot, String description, int nbPersonne) {
 }

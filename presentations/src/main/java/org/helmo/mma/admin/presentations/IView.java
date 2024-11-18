@@ -5,7 +5,7 @@ import java.util.Scanner;
 
 public interface IView {
     void displayGrid(StringBuilder grid, String date);
-    int menu();
+    int menu(Scanner sc);
     //void encodeReservation();
     void displayEvent(StringBuilder event);
     void displayProposals(StringBuilder proposals);

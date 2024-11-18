@@ -59,7 +59,7 @@ class EventMapperTest {
 
     @Test
     void should_convert_event_to_reservationDatas() {
-        Event event = new Event("LC1", "example@gmail.com", "test event", "F678901", LocalDate.now(), new Slot(LocalTime.of(9, 00), LocalTime.of(10, 00)), "description", "summary");
+        Event event = new Event("LC1", "example@gmail.com", "test event", "F678901", LocalDate.now(), new Slot(LocalTime.of(9, 00), LocalTime.of(10, 00)), "description");
 
         ReservationDatas reservationDatas = mapper.eventToEventDTO(event);
 
@@ -71,7 +71,7 @@ class EventMapperTest {
 
     @Test
     void should_convert_reservation_to_event() {
-        Reservation reservation = new Reservation("LC1", "F678901", LocalDate.now(), new Slot(LocalTime.of(8, 00), LocalTime.of(12, 00)), "description", "summary", 12);
+        Reservation reservation = new Reservation("LC1", "F678901", LocalDate.now(), new Slot(LocalTime.of(8, 00), LocalTime.of(12, 00)), "description", 12);
         Event event = mapper.reservationToEvent(reservation);
         assertEquals(event.slot(), reservation.slot());
         assertTrue(event.idRoom().equals(reservation.idRoom()));

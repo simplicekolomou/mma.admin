@@ -33,7 +33,7 @@ class CalendarRepositoryTest {
         Files.copy(path, temporalPath, StandardCopyOption.REPLACE_EXISTING);
         repository = new CalendarRepository(temporalPath.toString());
         date = LocalDate.now();
-        event = new Event("LC3", "example@gmail.com", "my event", "AF0001", LocalDate.now(), new Slot(LocalTime.of(10, 00), LocalTime.of(11, 00)), "description", "summary");;
+        event = new Event("LC3", "example@gmail.com", "my event", "AF0001", LocalDate.now(), new Slot(LocalTime.of(10, 00), LocalTime.of(11, 00)), "description");
     }
 
     @AfterEach
@@ -56,13 +56,13 @@ class CalendarRepositoryTest {
     }
 
     @Test
-    void should_create_calendarRepository_when_path_not_is_valid(){
+    void should_create_calendarRepository_when_path_is_valid(){
         assertNotNull(repository);
     }
 
     @Test
     void should_return_today_events_when_events_exist_for_today() throws IOException {
-        Event event = new Event("LC3", "example@gmail.com", "my event", "AF0001", LocalDate.now(), new Slot(LocalTime.of(10, 00), LocalTime.of(11, 00)), "description", "summary");
+        Event event = new Event("LC3", "example@gmail.com", "my event", "AF0001", LocalDate.now(), new Slot(LocalTime.of(10, 00), LocalTime.of(11, 00)), "description");
 
         //check if calendarRepository adds event
         repository.addEvent(event);

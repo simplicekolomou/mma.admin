@@ -1,29 +1,16 @@
 package org.helmo.mma.admin.domains;
-
-import org.helmo.mma.admin.domains.entities.Event;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
-
-import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.when;
 
 class WorkingDaySlotTest {
-    @Mock
-    private Event mockEvent;
-
-    private List<Event> events;
     private WorkingDaySlot workingDaySlot;
     @BeforeEach
     void setUp() {
-        events = Collections.singletonList(mockEvent);
-        workingDaySlot = new WorkingDaySlot(events);
+        workingDaySlot = new WorkingDaySlot();
     }
 
     @Test

@@ -2,11 +2,9 @@ package org.helmo.mma.admin.presentations;
 
 import org.helmo.mma.admin.domains.AllRooms;
 import org.helmo.mma.admin.domains.Proposal;
-import org.helmo.mma.admin.domains.ReservationDatas;
 import org.helmo.mma.admin.domains.Slot;
 import org.helmo.mma.admin.domains.entities.Room;
-import org.helmo.mma.admin.domains.services.ICalendar;
-import org.junit.jupiter.api.AfterEach;
+import org.helmo.mma.admin.domains.services.IMyCalendar;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -25,14 +23,14 @@ import static org.mockito.Mockito.when;
 
 class PresenterFormatterTest {
     @Mock
-    private ICalendar calendarMock;
+    private IMyCalendar calendarMock;
     @Mock
     private AllRooms roomsMock;
     private PresenterFormatter presenterFormatter;
     private Room room;
     @BeforeEach
     void setUp() {
-        calendarMock = mock(ICalendar.class);
+        calendarMock = mock(IMyCalendar.class);
         roomsMock = mock(AllRooms.class);
         presenterFormatter = new PresenterFormatter(calendarMock, roomsMock);
         room = new Room("LC2", "Mezza", 20);

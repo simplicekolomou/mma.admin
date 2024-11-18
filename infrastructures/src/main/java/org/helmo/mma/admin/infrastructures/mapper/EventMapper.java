@@ -53,6 +53,6 @@ public class EventMapper implements IEventDTO {
     public Event reservationToEvent(Reservation reservation){
         String email = users.getUserEmail(reservation.matricule());
         String userName = users.getUserByMatricule(reservation.matricule()).name();
-        return new Event(reservation.idRoom(), email, userName, reservation.matricule(), reservation.date(), reservation.slot(), reservation.description(), reservation.summary());
+        return new Event(reservation.idRoom(), email, userName, reservation.matricule(), reservation.date(), reservation.slot(), reservation.description());
     }
 }

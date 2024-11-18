@@ -6,7 +6,7 @@ import org.helmo.mma.admin.domains.exceptions.NotFoundRoomException;
 import org.helmo.mma.admin.domains.exceptions.NotFoundUserException;
 import org.helmo.mma.admin.domains.exceptions.OccupiedException;
 import org.helmo.mma.admin.domains.exceptions.OutOfCapacityException;
-import org.helmo.mma.admin.domains.services.ICalendar;
+import org.helmo.mma.admin.domains.services.IMyCalendar;
 import org.helmo.mma.admin.domains.services.ICalendarRepository;
 import org.helmo.mma.admin.domains.services.IEventDTO;
 
@@ -20,7 +20,7 @@ public class ReservationRequest {
     private final AllRooms rooms;
     private final AllUsers users;
     private final ICalendarRepository calendarRepo;
-    private final ICalendar calendar;
+    private final IMyCalendar calendar;
     private final IEventDTO mapper;
 
     /**
@@ -31,7 +31,7 @@ public class ReservationRequest {
      * @param calendarRepository : the calendarRepository, which loads the day's events.
      * @param mapper : the mapper, which maps a reservation to an event prior to storage.
      */
-    public ReservationRequest(ICalendar calendar, AllRooms rooms, AllUsers users, ICalendarRepository calendarRepository, IEventDTO mapper){
+    public ReservationRequest(IMyCalendar calendar, AllRooms rooms, AllUsers users, ICalendarRepository calendarRepository, IEventDTO mapper){
         this.rooms = rooms;
         this.calendarRepo = calendarRepository;
         this.users = users;

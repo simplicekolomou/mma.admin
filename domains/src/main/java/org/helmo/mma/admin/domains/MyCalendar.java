@@ -3,6 +3,7 @@ package org.helmo.mma.admin.domains;
 import org.helmo.mma.admin.domains.entities.Event;
 import org.helmo.mma.admin.domains.entities.Room;
 import org.helmo.mma.admin.domains.services.ICalendarRepository;
+import org.helmo.mma.admin.domains.services.IMyCalendar;
 import org.helmo.mma.admin.domains.services.IWorkingDaySlot;
 
 import java.time.LocalDate;
@@ -15,7 +16,7 @@ import java.util.Map;
  * This class represents a one-day calendar.
  */
 
-public class Calendar implements org.helmo.mma.admin.domains.services.ICalendar {
+public class MyCalendar implements IMyCalendar {
     private final IWorkingDaySlot workingDaySlot;
     private final ICalendarRepository repository;
 
@@ -24,7 +25,7 @@ public class Calendar implements org.helmo.mma.admin.domains.services.ICalendar 
      * @param workingDaySlot : the working day slot
      * @param repository : calendar repository. It loads all the events in the .ics file.
      */
-    public Calendar(IWorkingDaySlot workingDaySlot, ICalendarRepository repository) {
+    public MyCalendar(IWorkingDaySlot workingDaySlot, ICalendarRepository repository) {
         this.workingDaySlot = workingDaySlot;
         this.repository = repository;
     }
