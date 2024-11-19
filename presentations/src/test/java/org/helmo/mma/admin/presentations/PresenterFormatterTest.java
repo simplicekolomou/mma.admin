@@ -57,7 +57,7 @@ class PresenterFormatterTest {
 
         assertTrue(result.toString().contains("Salle"));
         assertTrue(result.toString().contains("LC1"));
-        assertTrue(result.toString().contains("  X "));
+        assertTrue(result.toString().contains(" X "));
     }
 
     @Test

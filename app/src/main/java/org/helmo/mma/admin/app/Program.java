@@ -10,6 +10,7 @@ import joptsimple.OptionSet;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.helmo.mma.admin.domains.*;
+import org.helmo.mma.admin.infrastructures.CalendarRepository;
 import org.helmo.mma.admin.infrastructures.mapper.EventMapper;
 import org.helmo.mma.admin.domains.entities.Event;
 import org.helmo.mma.admin.domains.entities.Room;
@@ -18,12 +19,13 @@ import org.helmo.mma.admin.domains.services.IEventDTO;
 import org.helmo.mma.admin.domains.services.ICSVRepository;
 import org.helmo.mma.admin.domains.services.IMyCalendar;
 import org.helmo.mma.admin.domains.services.ICalendarRepository;
-import org.helmo.mma.admin.infrastructures.CalendarRepository;
 import org.helmo.mma.admin.infrastructures.RoomRepository;
 import org.helmo.mma.admin.infrastructures.UsersRepository;
 import org.helmo.mma.admin.infrastructures.exceptions.InvalidPathException;
+import org.helmo.mma.admin.presentations.IPresenterServices;
 import org.helmo.mma.admin.presentations.PresenterFormatter;
 import org.helmo.mma.admin.presentations.Presenter;
+import org.helmo.mma.admin.presentations.PresenterServices;
 import org.helmo.mma.admin.views.View;
 
 import java.io.File;
@@ -91,7 +93,8 @@ public class Program {
                 ProposalGenerator proposalGenerator = new ProposalGenerator(calendar, rooms, workingDaySlots);
                 View view = new View();
                 IEventDTO eventMapper = new EventMapper(users, rooms);
-                Presenter presenter = new Presenter(formatter, view, calendar, request, eventMapper, proposalGenerator);
+                IPresenterServices services = new PresenterServices(calendar, request, eventMapper, proposalGenerator);
+                Presenter presenter = new Presenter(formatter, view, services);
                 presenter.display();
                 presenter.menu();
             }

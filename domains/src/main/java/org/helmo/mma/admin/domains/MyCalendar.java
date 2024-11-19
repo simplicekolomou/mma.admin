@@ -7,6 +7,7 @@ import org.helmo.mma.admin.domains.services.IMyCalendar;
 import org.helmo.mma.admin.domains.services.IWorkingDaySlot;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -89,12 +90,12 @@ public class MyCalendar implements IMyCalendar {
      *This method searches for a reservation based on its date, room id and time slot.
      * @param date : the reservation's date
      * @param idRoom : the room's id
-     * @param slot : the reservation's slot
+     * @param startTime : the reservation's start time
      * @return : returns the reservation if found, null otherwise.
      */
     @Override
-    public Event searchReservation(LocalDate date, String idRoom, Slot slot){
-        return repository.getEvent(date, idRoom, slot);
+    public Event searchReservation(LocalDate date, String idRoom, LocalTime startTime) {
+        return repository.getEvent(date, idRoom, startTime);
     }
 
     /**

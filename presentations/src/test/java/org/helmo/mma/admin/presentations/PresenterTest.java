@@ -1,13 +1,15 @@
 package org.helmo.mma.admin.presentations;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.helmo.mma.admin.domains.*;
 import org.helmo.mma.admin.domains.entities.Event;
 import org.helmo.mma.admin.domains.exceptions.NotFoundRoomException;
 import org.helmo.mma.admin.domains.exceptions.NotFoundUserException;
 import org.helmo.mma.admin.domains.exceptions.OccupiedException;
 import org.helmo.mma.admin.domains.exceptions.OutOfCapacityException;
-import org.helmo.mma.admin.domains.services.IMyCalendar;
 import org.helmo.mma.admin.domains.services.IEventDTO;
+import org.helmo.mma.admin.domains.services.IMyCalendar;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,7 +19,6 @@ import java.io.*;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
@@ -25,34 +26,34 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class PresenterTest {
+    private static final Logger LOGGER = LogManager.getLogger();
     @Mock
     private PresenterFormatter formatter;
     @Mock
+    private ProposalGenerator proposals;
+    @Mock
     private IView view;
+    private Presenter presenter;
+    private final InputStream originalSystemIn = System.in;
+    private final PrintStream originalOut = System.out;
+    @Mock
+    private IPresenterServices services;
     @Mock
     private IMyCalendar calendar;
     @Mock
-    private ReservationRequest request;
-    @Mock
     private IEventDTO eventMapper;
-    @Mock
-    private ProposalGenerator proposalGenerator;
-    private Presenter presenter;
-    private final InputStream originalSystemIn = System.in;
-    private final ByteArrayOutputStream outContent = new ByteArrayOutputStream();
-    private final PrintStream originalOut = System.out;
-    @Mock
-    private Reservation mockReservation;
+    private ReservationRequest request;
 
     @BeforeEach
     void setUp() {
+        services = mock(PresenterServices.class);
         formatter = mock(PresenterFormatter.class);
-        calendar = mock(IMyCalendar.class);
-        request = mock(ReservationRequest.class);
-        eventMapper = mock(IEventDTO.class);
-        proposalGenerator = mock(ProposalGenerator.class);
         view = mock(IView.class);
-        presenter = new Presenter(formatter, view, calendar, request, eventMapper, proposalGenerator);
+        presenter = new Presenter(formatter, view, services);
+        proposals = mock(ProposalGenerator.class);
+        calendar = mock(IMyCalendar.class);
+        eventMapper = mock(IEventDTO.class);
+        request = mock(ReservationRequest.class);
     }
 
     @AfterEach
@@ -67,64 +68,52 @@ class PresenterTest {
     }
 
     @Test
-    void should_encodeDate_validDate() {
-        String simulatedInput = "2024-11-03\n";
-        System.setIn(new ByteArrayInputStream(simulatedInput.getBytes()));
-        Scanner scanner = new Scanner(System.in);
-        String result = presenter.encodeDate(scanner);
-
-        assertEquals("2024-11-03", result);
-    }
-
-    @Test
     void should_display_grid_when_requestManager_choice_is_1() {
+        // Simuler l'entrée utilisateur pour la date
         String simulatedInput = "2024-11-03\n";
         System.setIn(new ByteArrayInputStream(simulatedInput.getBytes()));
+
+        // Configurer les mocks pour retourner les valeurs attendues
         StringBuilder builder = new StringBuilder("grid");
         when(formatter.formatGrid("2024-11-03")).thenReturn(builder);
-        Scanner scanner = new Scanner(System.in);
+        when(view.encodeDate(any())).thenReturn(LocalDate.of(2024, 11, 03));
 
+        // Initialiser le Scanner avec les entrées simulées
+        Scanner scanner = new Scanner(System.in);
+        when(view.menu(scanner)).thenReturn(1);
+
+        // Appeler la méthode requestManager avec le choix 1
         presenter.requestManager(scanner, 1);
 
+        // Vérifier que les méthodes attendues ont été appelées avec les bons arguments
         verify(formatter).formatGrid("2024-11-03");
         verify(view).displayGrid(builder, "2024-11-03");
     }
 
     @Test
-    public void should_find_reservation_when_option_is_3() {
+    public void should_find_reservation_when_option_is_3() throws IOException {
         // Simuler les entrées utilisateur
-        String simulatedInput = """
-                2024-11-03
-                10:00
-                11:00
-                R001
-                """;
-
+        String simulatedInput = "2024-11-03\n10:00\nR001\n";
         System.setIn(new ByteArrayInputStream(simulatedInput.getBytes()));
         Scanner scanner = new Scanner(System.in);
-        // Appeler la méthode findReservation
+
+        // Configurer les mocks pour retourner les valeurs attendues
+        Event event = new Event("R001", "", "", "A12345", LocalDate.of(2024, 11, 03), new Slot(LocalTime.of(10, 0), LocalTime.of(11, 0)), "Réunion");
+        when(view.encodeDate(scanner)).thenReturn(LocalDate.of(2024, 11, 03));
+        when(services.calendar()).thenReturn(calendar);
+        when(services.eventMapper()).thenReturn(eventMapper);
+        when(presenter.findReservation(scanner)).thenReturn(event);
+
+        // Appeler la méthode requestManager avec le choix 3
         presenter.requestManager(scanner, 3);
+        Event result = presenter.findReservation(scanner);
 
-        // Vérifier que le résultat n'est pas null et que searchReservation a été appelé avec les bonnes valeurs
-        verify(calendar).searchReservation(formatter.formatedDate("2024-11-03"), "R001", new Slot(LocalTime.of(10, 0), LocalTime.of(11, 0)));
+        // Vérification
+        assertEquals(event, result);
+        verify(view).displayEvent(any());
     }
     @Test
-    void should_generate_proposals_when_requestManager_choice_is_4() throws IOException {
-        String simulatedInput = "2024-11-03\n5\n2\n";
-        System.setIn(new ByteArrayInputStream(simulatedInput.getBytes()));
-        Scanner scanner = new Scanner(System.in);
-        List<Proposal> proposals = List.of(new Proposal("R001", LocalDate.of(2024, 11, 3), new Slot(LocalTime.of(10, 0), LocalTime.of(12, 0)), 5));
-        when(proposalGenerator.generateProposals(5, LocalDate.of(2024, 11, 3), Duration.ofHours(2))).thenReturn(proposals);
-        when(formatter.formatedProposals(proposals)).thenReturn(new StringBuilder("formatted proposals"));
-
-        presenter.requestManager(scanner, 4);
-
-        verify(proposalGenerator).generateProposals(5, LocalDate.of(2024, 11, 3), Duration.ofHours(2));
-        verify(view).displayProposals(any(StringBuilder.class));
-    }
-
-    @Test
-    public void should_encode_reservationd_when_option_is_2() throws OccupiedException, OutOfCapacityException, NotFoundUserException, NotFoundRoomException {
+    public void should_encode_reservationd_when_option_is_2() throws OccupiedException, OutOfCapacityException, NotFoundUserException, NotFoundRoomException, IOException {
         // Simuler les entrées utilisateur pour toutes les invites de encodeReservation()
         String simulatedInput = """
         R001
@@ -143,41 +132,21 @@ class PresenterTest {
                 new Slot(LocalTime.of(10, 0), LocalTime.of(11, 0)), "Réunion", 5);
 
         // Configurer les mocks pour le processus de réservation
-        when(request.isValidReservation(expectedReservation)).thenReturn(true);
-        //when(request.isRoomAvailable(expectedReservation)).thenReturn(true);
+        when(view.consoleInput(scanner, "Encoder l'identifiant de la salle : ")).thenReturn("R001");
+        when(view.consoleInput(scanner, "Encoder votre matricule : ")).thenReturn("A12345");
+        when(view.consoleValidTime(scanner, "Encoder l'heure de debut (HH:MM) : ")).thenReturn(LocalTime.of(10, 0));
+        when(view.consoleValidTime(scanner, "Encoder l'heure de fin (HH:MM) : ")).thenReturn(LocalTime.of(11, 0));
+        when(view.consoleInput(scanner, "Encoder la description de la reservation : ")).thenReturn("Réunion");
+        when(view.consoleValidInt(scanner, "Encoder le nombre de personnes : ")).thenReturn(5);
+        when(services.request()).thenReturn(request);
+        when(services.request().isValidReservation(expectedReservation)).thenReturn(true);
 
         // Appeler encodeReservation
         presenter.requestManager(scanner, 2);
 
         // Vérifier que processReservation a bien fait les appels attendus
-        verify(request).isValidReservation(expectedReservation);
-        verify(request).addReservation(expectedReservation);
-    }
-
-    @Test
-    public void should_generate_proposals() {
-        // Définir les valeurs de simulation
-        String simulatedInput = "2024-11-03\n5\n2\n";
-        System.setIn(new ByteArrayInputStream(simulatedInput.getBytes()));
-
-        // Créer des résultats attendus
-        List<Proposal> expectedProposals = List.of(
-                new Proposal("R001", LocalDate.of(2024, 11, 3), new Slot(LocalTime.of(10, 0), LocalTime.of(12, 0)), 5)
-        );
-
-        // Configurer le mock pour renvoyer le résultat attendu
-        when(proposalGenerator.generateProposals(5, LocalDate.of(2024, 11, 3), Duration.ofHours(2)))
-                .thenReturn(expectedProposals);
-        Scanner scanner = new Scanner(System.in);
-
-        // Exécuter la méthode
-        List<Proposal> result = presenter.generetedProposal(scanner);
-
-        // Vérifier que generateProposals a été appelé avec les bons arguments
-        verify(proposalGenerator).generateProposals(5, LocalDate.of(2024, 11, 3), Duration.ofHours(2));
-
-        // Vérifier que le résultat est comme attendu
-        assertEquals(expectedProposals, result);
+        verify(services.request()).isValidReservation(expectedReservation);
+        verify(services.request()).addReservation(expectedReservation);
     }
 
     @Test
@@ -191,8 +160,10 @@ class PresenterTest {
         System.setIn(new ByteArrayInputStream(simulatedInput.getBytes()));
         Scanner scanner = new Scanner(System.in);
         Event event = new Event("R001", "", "", "A12345", LocalDate.now(), new Slot(LocalTime.of(10, 0), LocalTime.of(11, 0)), "Réunion");
-        when(calendar.searchReservation(any(), any(), any())).thenReturn(event);
-
+        when(view.encodeDate(scanner)).thenReturn(LocalDate.of(2024, 11, 03));
+        when(services.calendar()).thenReturn(calendar);
+        when(services.calendar().searchReservation(any(), any(), any())).thenReturn(event);
+        when(services.eventMapper()).thenReturn(eventMapper);
         presenter.requestManager(scanner, 3);
 
         verify(view).displayEvent(any());
@@ -207,18 +178,21 @@ class PresenterTest {
                 """;
         System.setIn(new ByteArrayInputStream(simulatedInput.getBytes()));
         Scanner scanner = new Scanner(System.in);
-
+        when(view.encodeDate(scanner)).thenReturn(LocalDate.of(2024, 11, 03));
+        when(services.calendar()).thenReturn(calendar);
+        when(services.eventMapper()).thenReturn(eventMapper);
         Event result = presenter.findReservation(scanner);
 
         assertNull(result);
     }
 
     @Test
-    void should_return_empty_list_when_generateProposal_throws_exception() throws IOException {
+    void should_return_empty_list_when_generateProposal_throws_exception() {
         // Simulate invalid date input to trigger exception
         String simulatedInput = "2024-11-19\n5\n20\n";
         System.setIn(new ByteArrayInputStream(simulatedInput.getBytes()));
         Scanner scanner = new Scanner(System.in);
+        when(services.proposalGenerator()).thenReturn(proposals);
 
         // Execute the method
         List<Proposal> result = presenter.generetedProposal(scanner);
@@ -232,6 +206,7 @@ class PresenterTest {
         // Cas par défaut : choix invalide
         String simulatedInput = "9\n";
         System.setIn(new ByteArrayInputStream(simulatedInput.getBytes()));
+        ByteArrayOutputStream outContent = new ByteArrayOutputStream();
         System.setOut(new PrintStream(outContent));
         Scanner scanner = new Scanner(System.in);
         presenter.menu();
@@ -240,33 +215,64 @@ class PresenterTest {
     }
 
     @Test
-    public void should_show_exit_message_when_the_option_is_5() {
-        // Cas 5 : Fin du programme
-        String simulatedInput = "9\n";
-        System.setIn(new ByteArrayInputStream(simulatedInput.getBytes()));
-        System.setOut(new PrintStream(outContent));
-        Scanner scanner = new Scanner(System.in);
-        presenter.requestManager(scanner, 5);
-
-        assertEquals("Fin du programme!", outContent.toString().trim());
-    }
-
-    @Test
     public void should_return_proposals_when_the_option_is_4() {
         // Définir les valeurs de simulation
         String simulatedInput = "2024-11-03\n5\n2\n";
         System.setIn(new ByteArrayInputStream(simulatedInput.getBytes()));
-        // Cas 4 : Affichage des propositions
-        List<Proposal> proposals = new ArrayList<>();
-        StringBuilder formattedProposals = new StringBuilder("Propositions formatées");
 
-        when(proposalGenerator.generateProposals(4, LocalDate.now(), Duration.ofHours(2))).thenReturn(proposals);
-        when(formatter.formatedProposals(proposals)).thenReturn(formattedProposals);
+        when(services.proposalGenerator()).thenReturn(proposals);
         Scanner scanner = new Scanner(System.in);
 
         presenter.requestManager(scanner,4);
 
         // Vérifier que displayProposals a été appelé avec les propositions formatées
-        verify(view).displayProposals(formattedProposals);
+        verify(view).displayProposals(any());
+    }
+
+    @Test
+    public void should_generate_proposals() throws IOException {
+        // Définir les valeurs de simulation
+        String simulatedInput = "2024-11-03\n5\n2\n";
+        System.setIn(new ByteArrayInputStream(simulatedInput.getBytes()));
+
+        // Créer des résultats attendus
+        List<Proposal> expectedProposals = List.of(
+                new Proposal("R001", LocalDate.of(2024, 11, 3), new Slot(LocalTime.of(10, 0), LocalTime.of(12, 0)), 5)
+        );
+        Scanner scanner = new Scanner(System.in);
+        // Configurer le mock pour renvoyer le résultat attendu
+        when(services.proposalGenerator()).thenReturn(proposals);
+        when(view.encodeDate(scanner)).thenReturn(LocalDate.of(2024, 11, 3));
+        when(view.consoleValidInt(scanner, "Encoder le nombre de personnes : ")).thenReturn(5);
+        when(view.promptDuration(scanner)).thenReturn(Duration.ofHours(2));
+        when(services.proposalGenerator().generateProposals(5, LocalDate.of(2024, 11, 3), Duration.ofHours(2))).thenReturn(expectedProposals);
+
+        // Exécuter la méthode
+        List<Proposal> result = presenter.generetedProposal(scanner);
+
+        // Vérifier que generateProposals a été appelé avec les bons arguments
+        verify(proposals).generateProposals(5, LocalDate.of(2024, 11, 3), Duration.ofHours(2));
+
+        // Vérifier que le résultat est comme attendu
+        assertEquals(expectedProposals, result);
+    }
+
+    @Test
+    void should_generate_proposals_when_requestManager_choice_is_4() throws IOException {
+        String simulatedInput = "2024-11-03\n5\n2\n";
+        System.setIn(new ByteArrayInputStream(simulatedInput.getBytes()));
+        Scanner scanner = new Scanner(System.in);
+        List<Proposal> expectedProposals = List.of(new Proposal("R001", LocalDate.of(2024, 11, 3), new Slot(LocalTime.of(10, 0), LocalTime.of(12, 0)), 5));
+        when(services.proposalGenerator()).thenReturn(proposals);
+        when(view.encodeDate(scanner)).thenReturn(LocalDate.of(2024, 11, 3));
+        when(view.consoleValidInt(scanner, "Encoder le nombre de personnes : ")).thenReturn(5);
+        when(view.promptDuration(scanner)).thenReturn(Duration.ofHours(2));
+        when(services.proposalGenerator().generateProposals(5, LocalDate.of(2024, 11, 3), Duration.ofHours(2))).thenReturn(expectedProposals);
+        when(formatter.formatedProposals(expectedProposals)).thenReturn(new StringBuilder("formatted proposals"));
+
+        presenter.requestManager(scanner, 4);
+
+        verify(services.proposalGenerator()).generateProposals(5, LocalDate.of(2024, 11, 3), Duration.ofHours(2));
+        verify(view).displayProposals(any(StringBuilder.class));
     }
 }

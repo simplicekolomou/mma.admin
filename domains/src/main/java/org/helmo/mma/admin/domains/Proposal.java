@@ -23,6 +23,11 @@ public record Proposal (String idRoom, LocalDate date, Slot slot, double score) 
 
     @Override
     public int compareTo(Proposal other) {
+        int dateComparison = this.date.compareTo(other.date);
+        if (dateComparison != 0) {
+            return dateComparison;
+        }
+
         return Double.compare(other.score, this.score);
     }
 }

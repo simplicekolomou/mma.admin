@@ -5,17 +5,12 @@ import org.helmo.mma.admin.domains.entities.Event;
 import org.helmo.mma.admin.domains.entities.Room;
 import org.helmo.mma.admin.domains.entities.User;
 import org.helmo.mma.admin.domains.services.ICSVRepository;
-import org.helmo.mma.admin.domains.services.ICalendarRepository;
-import org.helmo.mma.admin.infrastructures.CalendarRepository;
 import org.helmo.mma.admin.infrastructures.RoomRepository;
 import org.helmo.mma.admin.infrastructures.UsersRepository;
 import org.helmo.mma.admin.infrastructures.exceptions.InvalidPathException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
-
-import javax.swing.*;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -28,7 +23,6 @@ import java.time.LocalTime;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 class EventMapperTest {
     private AllUsers users;

@@ -87,17 +87,17 @@ class MyCalendarTest {
 
     @Test
     void should_return_event_when_exists() {
-        when(repositoryMock.getEvent(date, room.idRoom(), slot)).thenReturn(event);
+        when(repositoryMock.getEvent(date, room.idRoom(), LocalTime.of(9, 0))).thenReturn(event);
 
-        Event result = calendar.searchReservation(date, room.idRoom(), slot);
+        Event result = calendar.searchReservation(date, room.idRoom(), LocalTime.of(9, 0));
 
         assertEquals(event, result);
     }
     @Test
     void should_return_null_when_not_exists() {
-        when(repositoryMock.getEvent(date, room.idRoom(), slot)).thenReturn(null);
+        when(repositoryMock.getEvent(date, room.idRoom(), LocalTime.of(9, 0))).thenReturn(null);
 
-        Event result = calendar.searchReservation(date, room.idRoom(), slot);
+        Event result = calendar.searchReservation(date, room.idRoom(), LocalTime.of(9, 0));
 
         assertNull(result);
     }

@@ -7,8 +7,6 @@ import org.helmo.mma.admin.domains.exceptions.NotFoundRoomException;
 import org.helmo.mma.admin.domains.exceptions.NotFoundUserException;
 import org.helmo.mma.admin.domains.exceptions.OccupiedException;
 import org.helmo.mma.admin.domains.exceptions.OutOfCapacityException;
-import org.helmo.mma.admin.domains.services.IEventDTO;
-import org.helmo.mma.admin.domains.services.IMyCalendar;
 
 import java.io.IOException;
 import java.time.Duration;
@@ -23,32 +21,23 @@ import java.util.regex.Pattern;
  * This manages data presentation
  */
 public class Presenter {
-    private final IView view;
-    private String date;
-    private final PresenterFormatter formatter;
-    private final IMyCalendar calendar;
-    private final ReservationRequest request;
-    private final IEventDTO eventMapper;
-    private static final Logger LOGGER = LogManager.getLogger();
-    private final ProposalGenerator proposalGenerator;
+        private final IView view;
+        private String date;
+        private final PresenterFormatter formatter;
+        private final IPresenterServices services;
+        private static final Logger LOGGER = LogManager.getLogger();
 
-    /**
+        /**
      * Constructor
      *
      * @param formatter         : the grid formatter
      * @param view              : the view
-     * @param calendar          : calendar
-     * @param request           : the reservation request
-     * @param eventMapper       : the event mapper
-     * @param proposalGenerator : the proposal generator
+*    * @param services          : the presenter services
      */
-    public Presenter(PresenterFormatter formatter, IView view, IMyCalendar calendar, ReservationRequest request, IEventDTO eventMapper, ProposalGenerator proposalGenerator){
+    public Presenter(PresenterFormatter formatter, IView view, IPresenterServices services) {
         this.formatter = formatter;
         this.view = view;
-        this.calendar = calendar;
-        this.request = request;
-        this.eventMapper = eventMapper;
-        this.proposalGenerator = proposalGenerator;
+        this.services = services;
         this.date = LocalDate.now().toString();
     }
     /**
@@ -57,40 +46,47 @@ public class Presenter {
      */
     public void requestManager(Scanner sc, int choice){
         switch (choice){
-            case 1: {
-                String date = encodeDate(sc);
-                StringBuilder grid = formatter.formatGrid(date);
-                view.displayGrid(grid, date);
-                menu();
-            }
+            case 1: requestManagerCase1(sc);
             break;
-            case 2: {
-                encodeReservation(sc);
-                menu();
-            }
+            case 2: requestManagerCase2(sc);
             break;
-            case 3:{
-                Event event = findReservation(sc);
-                if(event != null){
-                    ReservationDatas reservationDatas = eventMapper.eventToEventDTO(event);
-                    StringBuilder formattedEvent = formatter.formatEvent(reservationDatas);
-                    view.displayEvent(formattedEvent);
-                }else {
-                    System.out.println("Aucune correspondance trouvée!");
-                }
-                menu();
-            }
+            case 3: requestManagerCase3(sc);
             break;
-            case 4:{
-                List<Proposal> proposals = generetedProposal(sc);
-                view.displayProposals(formatter.formatedProposals(proposals));
-                menu();
-            }
+            case 4: requestManagerCase4(sc);
             break;
-            case 5:
-                System.out.println("Fin du programme!");
-                break;
+            case 5: LOGGER.info("Fin du programme!");
+            break;
         }
+    }
+
+    private void requestManagerCase2(Scanner sc) {
+        encodeReservation(sc);
+        menu();
+    }
+
+    private void requestManagerCase4(Scanner sc) {
+        List<Proposal> proposals = generetedProposal(sc);
+        view.displayProposals(formatter.formatedProposals(proposals));
+        menu();
+    }
+
+    private void requestManagerCase1(Scanner sc) {
+        String date = view.encodeDate(sc).toString();
+        StringBuilder grid = formatter.formatGrid(date);
+        view.displayGrid(grid, date);
+        menu();
+    }
+
+    private void requestManagerCase3(Scanner sc) {
+        Event event = findReservation(sc);
+        if(event != null){
+            ReservationDatas reservationDatas = services.eventMapper().eventToEventDTO(event);
+            StringBuilder formattedEvent = formatter.formatEvent(reservationDatas);
+            view.displayEvent(formattedEvent);
+        }else {
+            LOGGER.info("Aucune correspondance trouvée!");
+        }
+        menu();
     }
 
     /**
@@ -98,12 +94,12 @@ public class Presenter {
      */
     public void encodeReservation(Scanner sc) {
         try{
-            String idRoom = consoleInput(sc, "Encoder l'identifiant de la salle : ");
-            String matricule = consoleInput(sc, "Encoder votre matricule : ");
-            LocalTime startTime = consoleValidTime(sc, "Encoder l'heure de debut (HH:MM) : ");
-            LocalTime endTime = consoleValidTime(sc, "Encoder l'heure de fin (HH:MM) : ");
-            String description = consoleInput(sc, "Encoder la description de la reservation : ");
-            int nbrePerson = consoleValidInt(sc, "Encoder le nombre de personnes : ");
+            String idRoom = view.consoleInput(sc, "Encoder l'identifiant de la salle : ");
+            String matricule = view.consoleInput(sc, "Encoder votre matricule : ");
+            LocalTime startTime = view.consoleValidTime(sc, "Encoder l'heure de debut (HH:MM) : ");
+            LocalTime endTime = view.consoleValidTime(sc, "Encoder l'heure de fin (HH:MM) : ");
+            String description = view.consoleInput(sc, "Encoder la description de la reservation : ");
+            int nbrePerson = view.consoleValidInt(sc, "Encoder le nombre de personnes : ");
 
             Reservation reservation = new Reservation(idRoom, matricule, LocalDate.parse(date),
                     new Slot(startTime, endTime), description, nbrePerson);
@@ -114,52 +110,10 @@ public class Presenter {
         }
     }
 
-    private String consoleInput(Scanner sc, String promptMessage) throws IOException {
-        System.out.println(promptMessage);
-        return sc.next();
-    }
-
-    private String consoleValidDate(Scanner sc) throws IOException {
-        String date = consoleInput(sc, "Encoder la date de la reservation (YYYY-MM-DD) : ");
-        while (isValidDate(date)) {
-            date = consoleInput(sc, "Encoder une date valide! (YYYY-MM-DD) : ");
-        }
-        setDate(date);
-        return date;
-    }
-
-    private int consoleValidInt(Scanner sc, String promptMessage) throws IOException {
-        int number;
-        while (true) {
-            System.out.println(promptMessage);
-            String input = sc.next();
-            if (isValidInt(input)) {
-                number = Integer.parseInt(input);
-                break;
-            } else {
-                System.out.println("Encoder un entier valide! : ");
-            }
-        }
-        return number;
-    }
-    private boolean isValidInt(String input){
-        String regEx = "^[0-9]+$";
-        Pattern pattern = Pattern.compile(regEx);
-        return pattern.matcher(input).matches();
-    }
-
-    private LocalTime consoleValidTime(Scanner sc, String promptMessage) throws IOException {
-        String timeInput = consoleInput(sc, promptMessage);
-        while (!isValidTime(timeInput)) {
-            timeInput = consoleInput(sc, "Encoder une heure valide! (HH:MM) : ");
-        }
-        return LocalTime.parse(timeInput);
-    }
-
     private void processReservation(Reservation reservation, String date) {
         try {
-            if (request.isValidReservation(reservation)) {
-                request.addReservation(reservation);
+            if (services.request().isValidReservation(reservation)) {
+                services.request().addReservation(reservation);
                 formatter.formatGrid(date);
                 view.displayGrid(formatter.formatGrid(date), reservation.date().toString());
             } else {
@@ -167,35 +121,7 @@ public class Presenter {
             }
         } catch (NotFoundUserException | NotFoundRoomException | OutOfCapacityException | OccupiedException e) {
             LOGGER.error(e.getMessage());
-            System.out.println(e.getMessage());
         }
-    }
-
-    private boolean isValidTime(String time){
-        String regEx = "^(0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]$";
-        Pattern pattern = Pattern.compile(regEx);
-        return pattern.matcher(time).matches();
-    }
-
-    /**
-     * This method is used to encode a date.
-     * @return : returns the date entered as a string.
-     */
-    public String encodeDate(Scanner sc) {
-        String date;
-        System.out.println("Encoder la date (YYYY-MM-DD) : ");
-        date = sc.next();
-        while (date == null || isValidDate(date)) {
-            System.out.println("Encoder une date valide! (YYYY-MM-DD) : ");
-            date = sc.next();
-        }
-        return date;
-    }
-
-    private boolean isValidDate(String date) {
-        String regEx = "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$";
-        Pattern pattern = Pattern.compile(regEx);
-        return !pattern.matcher(date).matches();
     }
 
     /**
@@ -231,13 +157,12 @@ public class Presenter {
      */
     public Event findReservation(Scanner sc) {
         try {
-            LocalDate date = LocalDate.parse(consoleValidDate(sc));
-            LocalTime startTime = consoleValidTime(sc, "Encoder l'heure de début (HH:MM) : ");
-            LocalTime endTime = consoleValidTime(sc, "Encoder l'heure de fin (HH:MM) : ");
-            Slot slot = new Slot(startTime, endTime);
+            LocalDate date = view.encodeDate(sc);
+            sc.nextLine();
+            LocalTime startTime = view.consoleValidTime(sc, "Encoder l'heure de début (HH:MM) : ");
 
-            String idRoom = consoleInput(sc, "Encoder l'id de la salle : ");
-            return calendar.searchReservation(formatter.formatedDate(date.toString()), idRoom, slot);
+            String idRoom = view.consoleInput(sc, "Encoder l'id de la salle : ");
+            return services.calendar().searchReservation(formatter.formatedDate(date.toString()), idRoom, startTime);
         } catch (IOException e) {
             LOGGER.error("Erreur de saisie : ", e);
         }
@@ -251,24 +176,15 @@ public class Presenter {
      */
     public List<Proposal> generetedProposal(Scanner sc) {
         try {
-            LocalDate date = LocalDate.parse(consoleValidDate(sc));
-            int nbPerson = consoleValidInt(sc, "Encoder le nombre de personnes : ");
-            Duration duration = promptDuration(sc);
+            LocalDate date = view.encodeDate(sc);
+            int nbPerson = view.consoleValidInt(sc, "Encoder le nombre de personnes : ");
+            Duration duration = view.promptDuration(sc);
 
-            return proposalGenerator.generateProposals(nbPerson, date, duration);
+            return services.proposalGenerator().generateProposals(nbPerson, date, duration);
 
         } catch (IOException e) {
             LOGGER.error("Erreur de saisie : Vous devez saisir un entier.", e);
         }
         return new ArrayList<>();
-    }
-    private int promptInt(Scanner sc, String message) {
-        System.out.println(message);
-        return Integer.parseInt(sc.nextLine());
-    }
-
-    private Duration promptDuration(Scanner sc) throws IOException {
-        int hours = consoleValidInt(sc, "Encoder la durée (en heures) : ");
-        return Duration.ofHours(hours);
     }
 }

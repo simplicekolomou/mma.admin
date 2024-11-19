@@ -25,7 +25,7 @@ public class ProposalGenerator {
      * @param rooms : an instance of AllRoom, which loads all the rooms.
      * @param workingDaySlot : an instance of WorkingDaySlots that generates time slots..
      */
-    public ProposalGenerator(IMyCalendar calendar, AllRooms rooms, IWorkingDaySlot workingDaySlot){
+    public ProposalGenerator(IMyCalendar calendar, AllRooms rooms, IWorkingDaySlot workingDaySlot) {
         this.calendar = calendar;
         this.rooms = rooms;
         this.workingDaySlot = workingDaySlot;
@@ -114,8 +114,7 @@ public class ProposalGenerator {
             for (Map.Entry<LocalDate, List<Slot>> dateEntry : dateSlots.entrySet()) {
                 LocalDate date = dateEntry.getKey();
                 List<Slot> slots = dateEntry.getValue();
-
-                generateProposalsForDate(proposals, idRoom, date, slots, duration, requestedDate, nbPerson, room.capacity());
+                generateProposalsForDate(proposals, idRoom, date, slots, new ProposalRequest(date, duration, nbPerson, room.capacity()));
             }
         }
 
@@ -124,19 +123,19 @@ public class ProposalGenerator {
     }
 
     private void generateProposalsForDate(List<Proposal> proposals, String idRoom, LocalDate date, List<Slot> slots,
-                                          Duration duration, LocalDate requestedDate, int nbPerson, int capacity) {
+                                          ProposalRequest request) {
         for (int i = 0; i < slots.size(); i++) {
             List<Slot> consecutiveSlots = getConsecutiveSlots(slots, i);
             Duration totalAvailability = calculateTotalAvailability(consecutiveSlots);
 
-            if (totalAvailability.compareTo(duration) >= 0) {
+            if (totalAvailability.compareTo(request.duration()) >= 0) {
                 Slot startSlot = consecutiveSlots.get(0);
                 Slot endSlot = consecutiveSlots.get(consecutiveSlots.size() - 1);
-                double score = calculateScore(requestedDate, duration, nbPerson, date, totalAvailability, capacity);
+                double score = calculateScore(request.requestedDate(), request.duration(), request.nbPerson(), date, totalAvailability, request.capacity());
                 Proposal proposal = new Proposal(idRoom, date, new Slot(startSlot.start(), endSlot.end()), score);
                 proposals.add(proposal);
 
-                i += consecutiveSlots.size() - 1;  // Skip the indices of consecutive slots
+                i += consecutiveSlots.size() - 1;
             }
         }
     }
@@ -195,4 +194,6 @@ public class ProposalGenerator {
         // Pondération des scores
         return (0.5 * dateScore) + (0.2 * durationScore) + (0.3 * capacityScore);
     }
+
+
 }

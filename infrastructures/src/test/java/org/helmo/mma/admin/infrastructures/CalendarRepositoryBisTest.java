@@ -7,7 +7,6 @@ import org.helmo.mma.admin.infrastructures.exceptions.InvalidPathException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -21,7 +20,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
 
-class CalendarRepositoryTest {
+class CalendarRepositoryBisTest {
     private ICalendarRepository repository;
     private final Path path = Paths.get("src/test/resources/calendar.ics");
     private final Path temporalPath = Paths.get("src/test/resources/temporalFile.ics");
@@ -31,7 +30,7 @@ class CalendarRepositoryTest {
     @BeforeEach
     void setUp() throws InvalidPathException, IOException {
         Files.copy(path, temporalPath, StandardCopyOption.REPLACE_EXISTING);
-        repository = new CalendarRepository(temporalPath.toString());
+        repository = new CalendarRepositoryBis(temporalPath.toString());
         date = LocalDate.now();
         event = new Event("LC3", "example@gmail.com", "my event", "AF0001", LocalDate.now(), new Slot(LocalTime.of(10, 00), LocalTime.of(11, 00)), "description");
     }
@@ -43,16 +42,16 @@ class CalendarRepositoryTest {
 
     @Test
     void should_throw_InvalidPathException_file_when_path_is_null(){
-        assertThrows(InvalidPathException.class, ()-> new CalendarRepository(null));
+        assertThrows(InvalidPathException.class, ()-> new CalendarRepositoryBis(null));
     }
     @Test
     void should_throw_invalid_path_exception_when_path_is_empty() {
-        assertThrows(InvalidPathException.class, () -> new CalendarRepository(""));
+        assertThrows(InvalidPathException.class, () -> new CalendarRepositoryBis(""));
     }
 
     @Test
     void should_throw_invalid_path_exception_when_path_is_blank() {
-        assertThrows(InvalidPathException.class, () -> new CalendarRepository("   "));
+        assertThrows(InvalidPathException.class, () -> new CalendarRepositoryBis("   "));
     }
 
     @Test
@@ -101,14 +100,14 @@ class CalendarRepositoryTest {
 
     @Test
     void should_get_event_for_room_at_valid_date_and_slot(){
-        Event findEvent = repository.getEvent(LocalDate.of(2024, 10, 24), "LC1", new Slot(LocalTime.of(10, 0), LocalTime.of(11, 0)));
+        Event findEvent = repository.getEvent(LocalDate.of(2024, 10, 24), "LC1", LocalTime.of(10, 0));
         assertNotNull(findEvent);
         assertEquals("A123456", findEvent.matricule());
     }
 
     @Test
     void should_not_get_event_for_room_at_invalid_date_or_slot(){
-        Event findEvent = repository.getEvent(LocalDate.of(2024, 10, 24), "LC1", new Slot(LocalTime.of(10, 0), LocalTime.of(11, 0)));
+        Event findEvent = repository.getEvent(LocalDate.of(2024, 10, 24), "LC1", LocalTime.of(10, 0));
         assertNotNull(findEvent);
         assertEquals("A123456", findEvent.matricule());
     }
