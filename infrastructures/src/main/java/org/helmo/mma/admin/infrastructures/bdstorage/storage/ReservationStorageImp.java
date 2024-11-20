@@ -1,10 +1,10 @@
-package org.helmo.mma.admin.infrastructures.bdStorage.storage;
+package org.helmo.mma.admin.infrastructures.bdstorage.storage;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.helmo.mma.admin.domains.interfacesDao.ReservationsDao;
+import org.helmo.mma.admin.domains.interfacesdao.ReservationsDao;
 import org.helmo.mma.admin.domains.services.IReservationStorage;
-import org.helmo.mma.admin.infrastructures.bdStorage.daos.ReservationsDaoImp;
+import org.helmo.mma.admin.infrastructures.bdstorage.daos.ReservationsDaoImp;
 
 import java.sql.Connection;
 

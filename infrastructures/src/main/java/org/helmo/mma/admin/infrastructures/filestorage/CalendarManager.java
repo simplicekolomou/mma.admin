@@ -1,4 +1,4 @@
-package org.helmo.mma.admin.infrastructures.fileStorage;
+package org.helmo.mma.admin.infrastructures.filestorage;
 
 import net.fortuna.ical4j.data.CalendarBuilder;
 import net.fortuna.ical4j.data.CalendarOutputter;

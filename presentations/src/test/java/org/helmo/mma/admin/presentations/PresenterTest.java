@@ -122,6 +122,7 @@ class PresenterTest {
         11:00
         Réunion
         5
+        1
         """;
 
         // Rediriger System.in avec les données simulées
@@ -129,7 +130,7 @@ class PresenterTest {
         Scanner scanner = new Scanner(System.in);
         // Créer un objet Reservation pour les vérifications
         Reservation expectedReservation = new Reservation("R001", "A12345", LocalDate.now(),
-                new Slot(LocalTime.of(10, 0), LocalTime.of(11, 0)), "Réunion", 5);
+                new Slot(LocalTime.of(10, 0), LocalTime.of(11, 0)), "Réunion", 5, 1);
 
         // Configurer les mocks pour le processus de réservation
         when(view.consoleInput(scanner, "Encoder l'identifiant de la salle : ")).thenReturn("R001");
@@ -138,6 +139,8 @@ class PresenterTest {
         when(view.consoleValidTime(scanner, "Encoder l'heure de fin (HH:MM) : ")).thenReturn(LocalTime.of(11, 0));
         when(view.consoleInput(scanner, "Encoder la description de la reservation : ")).thenReturn("Réunion");
         when(view.consoleValidInt(scanner, "Encoder le nombre de personnes : ")).thenReturn(5);
+        when(view.consoleValidInt(scanner, "Encoder l'identifiant du service : ")).thenReturn(1);
+
         when(services.request()).thenReturn(request);
         when(services.request().isValidReservation(expectedReservation)).thenReturn(true);
 

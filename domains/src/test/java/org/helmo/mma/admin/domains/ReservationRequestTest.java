@@ -56,7 +56,7 @@ class ReservationRequestTest {
         user = mock(User.class);
         room = mock(Room.class);
         event = mock(Event.class);
-        reservation = new Reservation("LB1", "A12345", LocalDate.now(),  new Slot(LocalTime.of(9, 0), LocalTime.of(10, 0)), "", 6);
+        reservation = new Reservation("LB1", "A12345", LocalDate.now(),  new Slot(LocalTime.of(9, 0), LocalTime.of(10, 0)), "", 6, 1);
     }
 
     @Test

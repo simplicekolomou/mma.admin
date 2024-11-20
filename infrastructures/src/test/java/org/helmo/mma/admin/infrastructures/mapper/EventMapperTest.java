@@ -5,8 +5,8 @@ import org.helmo.mma.admin.domains.entities.Event;
 import org.helmo.mma.admin.domains.entities.Room;
 import org.helmo.mma.admin.domains.entities.User;
 import org.helmo.mma.admin.domains.services.ICSVRepository;
-import org.helmo.mma.admin.infrastructures.fileStorage.RoomRepository;
-import org.helmo.mma.admin.infrastructures.fileStorage.UsersRepository;
+import org.helmo.mma.admin.infrastructures.filestorage.RoomRepository;
+import org.helmo.mma.admin.infrastructures.filestorage.UsersRepository;
 import org.helmo.mma.admin.infrastructures.exceptions.InvalidPathException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -65,7 +65,7 @@ class EventMapperTest {
 
     @Test
     void should_convert_reservation_to_event() {
-        Reservation reservation = new Reservation("LC1", "F678901", LocalDate.now(), new Slot(LocalTime.of(8, 00), LocalTime.of(12, 00)), "description", 12);
+        Reservation reservation = new Reservation("LC1", "F678901", LocalDate.now(), new Slot(LocalTime.of(8, 00), LocalTime.of(12, 00)), "description", 12, 1);
         Event event = mapper.reservationToEvent(reservation);
         assertEquals(event.slot(), reservation.slot());
         assertTrue(event.idRoom().equals(reservation.idRoom()));

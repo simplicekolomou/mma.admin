@@ -1,6 +1,6 @@
 package org.helmo.mma.admin.domains.services;
 
-import org.helmo.mma.admin.domains.interfacesDao.ReservationServicesDao;
+import org.helmo.mma.admin.domains.interfacesdao.ReservationServicesDao;
 
 public interface IReservationAndServiceStorage {
     ReservationServicesDao getReservationServicesDao();

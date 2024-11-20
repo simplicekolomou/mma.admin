@@ -1,11 +1,11 @@
-package org.helmo.mma.admin.infrastructures.bdStorage.factories;
+package org.helmo.mma.admin.infrastructures.bdstorage.factories;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.helmo.mma.admin.domains.services.IReservationAndServiceStorage;
 import org.helmo.mma.admin.domains.services.IReservationStorage;
 import org.helmo.mma.admin.domains.services.IStorageFactory;
-import org.helmo.mma.admin.infrastructures.bdStorage.storage.ReservationServiceStorageImp;
+import org.helmo.mma.admin.infrastructures.bdstorage.storage.ReservationServiceStorageImp;
 
 import java.sql.Connection;
 import java.sql.DriverManager;

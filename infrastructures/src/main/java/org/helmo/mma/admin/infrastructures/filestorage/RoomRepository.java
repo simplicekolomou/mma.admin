@@ -1,4 +1,4 @@
-package org.helmo.mma.admin.infrastructures.fileStorage;
+package org.helmo.mma.admin.infrastructures.filestorage;
 import org.helmo.mma.admin.domains.entities.Room;
 import org.helmo.mma.admin.infrastructures.exceptions.InvalidPathException;
 
@@ -25,7 +25,8 @@ public class RoomRepository extends CsvRepository<Room> {
     public Room parseElement(String line) {
         String [] fields = line.split(",");
         Room room = null;
-        if(fields.length > 2){
+        int col = 2;
+        if(fields.length > col){
             room = new Room(fields[0].trim(), fields[1].trim(), Integer.parseInt(fields[2].trim()));
         }else {
             throw new ArrayIndexOutOfBoundsException("Le nombre de colonne n'est pas correct");

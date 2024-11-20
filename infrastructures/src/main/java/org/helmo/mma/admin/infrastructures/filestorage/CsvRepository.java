@@ -1,4 +1,4 @@
-package org.helmo.mma.admin.infrastructures.fileStorage;
+package org.helmo.mma.admin.infrastructures.filestorage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.helmo.mma.admin.domains.services.ICSVRepository;
@@ -60,5 +60,5 @@ public abstract class CsvRepository<T> implements ICSVRepository<T> {
      * @param element : the element to be parsed
      * @return : returns the element with its concrete type.
      */
-    protected abstract T parseElement(String element);
+    public abstract T parseElement(String element);
 }

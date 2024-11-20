@@ -1,4 +1,4 @@
-package org.helmo.mma.admin.infrastructures.fileStorage;
+package org.helmo.mma.admin.infrastructures.filestorage;
 import org.helmo.mma.admin.domains.entities.User;
 import org.helmo.mma.admin.infrastructures.exceptions.InvalidPathException;
 
@@ -22,10 +22,11 @@ public class UsersRepository extends CsvRepository<User> {
      * @return : returns a user
      */
     @Override
-    protected User parseElement(String line) {
+    public User parseElement(String line) {
         User user;
+        int col = 2;
         String[] fields = line.split(",");
-        if (fields.length > 2) {
+        if (fields.length > col) {
             String matricule = fields[0].trim();
             String name = fields[1].trim();
             String email = fields[2].trim();
