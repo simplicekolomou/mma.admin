@@ -12,7 +12,6 @@ import org.apache.logging.log4j.Logger;
 import org.helmo.mma.admin.domains.*;
 import org.helmo.mma.admin.infrastructures.CalendarRepository;
 import org.helmo.mma.admin.infrastructures.mapper.EventMapper;
-import org.helmo.mma.admin.domains.entities.Event;
 import org.helmo.mma.admin.domains.entities.Room;
 import org.helmo.mma.admin.domains.entities.User;
 import org.helmo.mma.admin.domains.services.IEventDTO;
@@ -33,15 +32,19 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.time.LocalDate;
-import java.util.List;
 
 /**
  * The main program, which manages the creation of all application objects
  */
 public class Program {
     private static final Logger LOGGER = LogManager.getLogger();
-    public static void main(String[] args) throws IOException {
+
+    /**
+     * The main method of the program
+     * @param args the arguments of the program
+     * @throws IOException if an I/O error occurs
+     */
+    public static void main(String[] args) {
         try{
             //Argument parser declaration
             OptionParser parser = new OptionParser();
@@ -57,13 +60,23 @@ public class Program {
                 return;
             }
             String directoryPath = validDirectory(options);
-            if (directoryPath == null) return;
+            if (directoryPath == null){
+                return;
+            }
 
             //Path to ical file
             String calendarFilePath = String.valueOf(Paths.get(directoryPath, "calendar.ics"));
             Path calendarFile = Paths.get(calendarFilePath);
 
-            if (createCalendarFile(calendarFile, calendarFilePath)) return;
+            try{
+                if(!createCalendarFile(calendarFile, calendarFilePath)){
+                    return;
+                }
+            }catch (IOException e){
+                LOGGER.error("Erreur lors de la création du fichier .ics" + e.getMessage());
+                return;
+            }
+
             ICSVRepository<Room> roomsRepo = null;
             ICSVRepository<User> userRepo = null;
             ICalendarRepository calendarRepo = null;
@@ -82,8 +95,7 @@ public class Program {
                 //Chargement de tous rooms
                 AllRooms rooms = new AllRooms(roomsRepo);
                 AllUsers users = new AllUsers(userRepo);
-                //Chargement des évènements d'aujourd'hui(par défaut)
-                List<Event> events = calendarRepo.loadEventsForToday(LocalDate.now());
+
                 //Construction des crénaux
                 WorkingDaySlot workingDaySlots = new WorkingDaySlot();
                 IMyCalendar calendar = new MyCalendar(workingDaySlots, calendarRepo);
@@ -109,12 +121,13 @@ public class Program {
         if(!Files.exists(calendarFile)){
             File file = new File(calendarFilePath);
             if(!file.createNewFile()){
-                LOGGER.warn("Problème lors de la création du fichier .ics");
+                LOGGER.error("Problème lors de la création du fichier .ics");
                 System.out.println("Problème lors de la création du fichier .ics");
-                return true;
+                return false;
             }
         }
-        return false;
+        System.out.println("Fichier .ics créé avec succès");
+        return true;
     }
 
     private static String validDirectory(OptionSet options) {

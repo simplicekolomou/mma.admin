@@ -131,7 +131,7 @@ public class ProposalGenerator {
             if (totalAvailability.compareTo(request.duration()) >= 0) {
                 Slot startSlot = consecutiveSlots.get(0);
                 Slot endSlot = consecutiveSlots.get(consecutiveSlots.size() - 1);
-                double score = calculateScore(request.requestedDate(), request.duration(), request.nbPerson(), date, totalAvailability, request.capacity());
+                double score = calculateScore(request, date, totalAvailability);
                 Proposal proposal = new Proposal(idRoom, date, new Slot(startSlot.start(), endSlot.end()), score);
                 proposals.add(proposal);
 
@@ -164,31 +164,29 @@ public class ProposalGenerator {
     }
 
     /**
-     * This method calculates the score for each proposal, then applies a weighting to it.
-     * @param requestedDate : the date for which you wish to reserve
-     * @param requestedDuration : duration of reservation
-     * @param requestedCapacity : number of participants
-     * @param availableDate : date of room availability.
-     * @param availableDuration : room availability period
-     * @param roomCapacity : capacity of room
-     * @return : returns a double which is the score of the proposition.
+     * This method calculates the score of a proposal.
+     * @param request : the request
+     * @param availableDate : the date of availability
+     * @param availableDuration : the duration of availability
+     * @return : the score of the proposal
      */
-    public double calculateScore(LocalDate requestedDate, Duration requestedDuration, int requestedCapacity, LocalDate availableDate, Duration availableDuration, int roomCapacity) {
+
+    public double calculateScore(ProposalRequest request, LocalDate availableDate, Duration availableDuration) {
         // Critère 1: Proximité de la date (plus c'est proche, mieux c'est)
-        long dateDifference = ChronoUnit.DAYS.between(requestedDate, availableDate);
+        long dateDifference = ChronoUnit.DAYS.between(request.requestedDate(), availableDate);
         double dateScore = Math.max(0, 1.0 - (Math.abs(dateDifference) / 30.0));
 
         // Critère 2: Proximité de la durée
-        long durationDifference = Math.abs(requestedDuration.toMinutes() - availableDuration.toMinutes());
-        double durationScore = Math.max(0, 1.0 - (durationDifference / (double) requestedDuration.toMinutes()));
+        long durationDifference = Math.abs(request.duration().toMinutes() - availableDuration.toMinutes());
+        double durationScore = Math.max(0, 1.0 - (durationDifference / (double) request.duration().toMinutes()));
 
         // Critère 3: Capacité de la salle
-        int capacityDifference = Math.abs(requestedCapacity - roomCapacity);
+        int capacityDifference = Math.abs(request.nbPerson() - request.capacity());
         double capacityScore;
-        if(capacityDifference <= (requestedCapacity * 0.1)){
+        if(capacityDifference <= (request.capacity() * 0.1)){
             capacityScore = 1.;
         }else {
-            capacityScore = Math.max(0, 1.0 - (capacityDifference / (double) requestedCapacity));
+            capacityScore = Math.max(0, 1.0 - (capacityDifference / (double) request.capacity()));
         }
 
         // Pondération des scores

@@ -121,38 +121,39 @@ class ProposalGeneratorTest {
 
     @Test
     void should_return_high_score_for_optimal_conditions() {
-        double score = generator.calculateScore(
-                requestedDate, Duration.ofHours(1), 10, requestedDate, Duration.ofHours(1), 10);
+        ProposalRequest request = new ProposalRequest(requestedDate, Duration.ofHours(1), 10, room1.capacity());
+        double score = generator.calculateScore( request, requestedDate, Duration.ofHours(1));
 
         assertTrue(score > 0.9);
     }
 
     @Test
     void should_decrease_for_lower_capacity() {
-        double score1 = generator.calculateScore(
-                requestedDate, Duration.ofHours(1), 10, requestedDate, Duration.ofHours(1), 10);
-        double score2 = generator.calculateScore(
-                requestedDate, Duration.ofHours(1), 10, requestedDate, Duration.ofHours(1), 5);
+        ProposalRequest request1 = new ProposalRequest(requestedDate, Duration.ofHours(1), 10, room1.capacity());
+        ProposalRequest request2 = new ProposalRequest(requestedDate, Duration.ofHours(1), 10, room2.capacity());
+        double score1 = generator.calculateScore(request1, requestedDate, Duration.ofHours(1));
+        double score2 = generator.calculateScore(request2, requestedDate, Duration.ofHours(1));
 
         assertTrue(score2 < score1);
     }
 
     @Test
     void should_decrease_for_non_optimal_duration() {
-        double score1 = generator.calculateScore(
-                requestedDate, Duration.ofHours(1), 10, requestedDate, Duration.ofHours(1), 10);
-        double score2 = generator.calculateScore(
-                requestedDate, Duration.ofHours(1), 10, requestedDate, Duration.ofMinutes(2), 10);
+        ProposalRequest request1 = new ProposalRequest(requestedDate, Duration.ofHours(1), 10, room1.capacity());
+        ProposalRequest request2 = new ProposalRequest(requestedDate, Duration.ofMinutes(30), 10, room1.capacity());
+        double score1 = generator.calculateScore(request1, requestedDate, Duration.ofHours(1));
+        double score2 = generator.calculateScore(request2, requestedDate, Duration.ofHours(1));
 
         assertTrue(score2 < score1);
     }
 
     @Test
     void should_decrease_for_date_far_for_requestDate() {
-        double score1 = generator.calculateScore(
-                requestedDate, Duration.ofHours(1), 10, requestedDate, Duration.ofHours(1), 10);
-        double score2 = generator.calculateScore(
-                requestedDate, Duration.ofHours(1), 10, requestedDate.plusDays(10), Duration.ofHours(1), 10);
+        ProposalRequest request1 = new ProposalRequest(requestedDate, Duration.ofHours(1), 10, room1.capacity());
+        ProposalRequest request2 = new ProposalRequest(requestedDate, Duration.ofMinutes(30), 10, room1.capacity());
+
+        double score1 = generator.calculateScore(request1, requestedDate, Duration.ofHours(1));
+        double score2 = generator.calculateScore(request2, requestedDate.plusDays(10), Duration.ofHours(1));
 
         assertTrue(score2 < score1);
     }

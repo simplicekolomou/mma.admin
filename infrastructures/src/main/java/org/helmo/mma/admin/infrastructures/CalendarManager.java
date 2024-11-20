@@ -23,11 +23,20 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * This class is responsible for managing the calendar.
+ */
 public class CalendarManager {
     private static final Logger LOGGER = LogManager.getLogger();
     private final String path;
     private Calendar calendar;
 
+    /**
+     * Constructor of the class CalendarManager.
+     *
+     * @param filePath the path of the file.
+     * @throws InvalidPathException if the path is invalid.
+     */
     public CalendarManager(String filePath) throws InvalidPathException {
         if (filePath != null && !filePath.isEmpty() && !filePath.isBlank()) {
             this.path = filePath;
@@ -45,12 +54,16 @@ public class CalendarManager {
         calendar.add(new CalScale(CalScale.VALUE_GREGORIAN));
     }
 
+    /**
+     * This methode is used to get all the events from the calendar.
+     * @return a list of VEvent.
+     */
     public List<VEvent> getAllEvents() {
         List<VEvent> allEvents = new ArrayList<>();
         try {
             if (isFileValid(path)) {
                 calendar = buildCalendar(path);
-                allEvents = extractVEvents(calendar);
+                extractVEvents(calendar, allEvents);
             }
         } catch (IOException e) {
             LOGGER.error("Erreur lors de la vérification ou du chargement du fichier : " + e.getMessage());
@@ -73,8 +86,7 @@ public class CalendarManager {
         }
     }
 
-    private List<VEvent> extractVEvents(Calendar calendar) {
-        List<VEvent> events = new ArrayList<>();
+    private void extractVEvents(Calendar calendar, List<VEvent> events) {
         if (calendar != null) {
             for (Object o : calendar.getComponents()) {
                 if (o instanceof VEvent vEvent) {
@@ -82,9 +94,11 @@ public class CalendarManager {
                 }
             }
         }
-        return events;
     }
 
+    /**
+     * This method is used to load the calendar.
+     */
     public void loadCalendar() {
         Path filePath = Path.of(path);
         try (var input = Files.newInputStream(filePath)) {
@@ -95,6 +109,9 @@ public class CalendarManager {
         }
     }
 
+    /**
+     * This method is used to save the calendar.
+     */
     public void saveCalendar() {
         try (var output = Files.newOutputStream(Path.of(path), StandardOpenOption.CREATE)) {
             CalendarOutputter outputter = new CalendarOutputter();
@@ -104,6 +121,11 @@ public class CalendarManager {
         }
     }
 
+    /**
+     * This methode is used to format the date.
+     * @param dateTime : the date to be format.
+     * @return a LocalDate that represent the date.
+     */
     public LocalDate dateFormatter(String dateTime) {
         try {
             DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd'T'HHmmss");
@@ -114,6 +136,10 @@ public class CalendarManager {
         }
     }
 
+    /**
+     * This method is used to get the calendar.
+     * @return the calendar.
+     */
     public Calendar getCalendar() {
         return calendar;
     }

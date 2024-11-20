@@ -4,8 +4,6 @@ import net.fortuna.ical4j.model.Property;
 import net.fortuna.ical4j.model.component.VEvent;
 import net.fortuna.ical4j.model.parameter.Cn;
 import net.fortuna.ical4j.model.property.*;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.helmo.mma.admin.domains.Slot;
 import org.helmo.mma.admin.domains.entities.Event;
 import org.helmo.mma.admin.infrastructures.exceptions.InvalidPathException;
@@ -17,14 +15,27 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * This class is responsible for managing the events.
+ */
 public class EventManager {
-    private static final Logger LOGGER = LogManager.getLogger();
     private final CalendarManager calendarManager;
 
+    /**
+     * Constructor of the class EventManager.
+     * @param filePath the path of the file.
+     * @throws InvalidPathException if the path is invalid.
+     */
     public EventManager(String filePath) throws InvalidPathException {
         this.calendarManager = new CalendarManager(filePath);
     }
 
+    /**
+     * This methode is used to load all the events for a room for a specific date.
+     * @param idRoom the id of the room.
+     * @param date the date.
+     * @return a list of events.
+     */
     public List<Event> loadRoomEventForADate(String idRoom, LocalDate date) {
         List<Event> roomEventsForToday = new ArrayList<>();
         for (VEvent vEvent : calendarManager.getAllEvents()) {
@@ -36,6 +47,13 @@ public class EventManager {
         return roomEventsForToday;
     }
 
+    /**
+     * This methode is used to get an event for a room for a specific date and start time.
+     * @param date the date.
+     * @param idRoom the id of the room.
+     * @param startTime the start time.
+     * @return an event if it exists, otherwise null.
+     */
     public Event getEvent(LocalDate date, String idRoom, LocalTime startTime) {
         List<Event> events = loadRoomEventForADate(idRoom, date);
         for (Event event : events) {
@@ -46,6 +64,11 @@ public class EventManager {
         return null;
     }
 
+    /**
+     * This methode is used to load all the events for today.
+     * @param today the date of today.
+     * @return a list of today's events.
+     */
     public List<Event> loadEventsForToday(LocalDate today) {
         List<Event> todayEvents = new ArrayList<>();
         for (VEvent vEvent : calendarManager.getAllEvents()) {
@@ -58,6 +81,10 @@ public class EventManager {
         return todayEvents;
     }
 
+    /**
+     * This methode is used to add an event.
+     * @param event the event to add.
+     */
     public void addEvent(Event event) {
         if (event != null) {
             calendarManager.loadCalendar();
