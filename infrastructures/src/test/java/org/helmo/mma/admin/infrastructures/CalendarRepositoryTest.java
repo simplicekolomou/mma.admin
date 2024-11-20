@@ -3,6 +3,8 @@ package org.helmo.mma.admin.infrastructures;
 import org.helmo.mma.admin.domains.Slot;
 import org.helmo.mma.admin.domains.entities.Event;
 import org.helmo.mma.admin.infrastructures.exceptions.InvalidPathException;
+import org.helmo.mma.admin.infrastructures.fileStorage.CalendarRepository;
+import org.helmo.mma.admin.infrastructures.fileStorage.EventManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;

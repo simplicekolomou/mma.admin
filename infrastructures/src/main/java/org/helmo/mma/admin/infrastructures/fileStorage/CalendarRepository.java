@@ -1,4 +1,4 @@
-package org.helmo.mma.admin.infrastructures;
+package org.helmo.mma.admin.infrastructures.fileStorage;
 
 import org.helmo.mma.admin.domains.entities.Event;
 import org.helmo.mma.admin.domains.services.ICalendarRepository;

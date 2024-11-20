@@ -1,11 +1,12 @@
 package org.helmo.mma.admin.infrastructures;
 
-import net.fortuna.ical4j.model.Calendar;
 import net.fortuna.ical4j.model.component.VEvent;
 import net.fortuna.ical4j.model.property.*;
 import org.helmo.mma.admin.domains.Slot;
 import org.helmo.mma.admin.domains.entities.Event;
 import org.helmo.mma.admin.infrastructures.exceptions.InvalidPathException;
+import org.helmo.mma.admin.infrastructures.fileStorage.CalendarManager;
+import org.helmo.mma.admin.infrastructures.fileStorage.EventManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

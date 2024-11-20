@@ -100,9 +100,9 @@ public class Presenter {
             LocalTime endTime = view.consoleValidTime(sc, "Encoder l'heure de fin (HH:MM) : ");
             String description = view.consoleInput(sc, "Encoder la description de la reservation : ");
             int nbrePerson = view.consoleValidInt(sc, "Encoder le nombre de personnes : ");
-
+            int idService = view.consoleValidInt(sc, "Encoder l'identifiant du service : ");
             Reservation reservation = new Reservation(idRoom, matricule, LocalDate.parse(date),
-                    new Slot(startTime, endTime), description, nbrePerson);
+                    new Slot(startTime, endTime), description, nbrePerson, idService);
 
             processReservation(reservation, date);
         }catch (IOException e){

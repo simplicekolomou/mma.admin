@@ -1,4 +1,4 @@
-package org.helmo.mma.admin.infrastructures;
+package org.helmo.mma.admin.infrastructures.fileStorage;
 
 import net.fortuna.ical4j.model.Property;
 import net.fortuna.ical4j.model.component.VEvent;

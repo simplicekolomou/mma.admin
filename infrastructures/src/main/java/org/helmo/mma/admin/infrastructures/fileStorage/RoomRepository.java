@@ -1,4 +1,4 @@
-package org.helmo.mma.admin.infrastructures;
+package org.helmo.mma.admin.infrastructures.fileStorage;
 import org.helmo.mma.admin.domains.entities.Room;
 import org.helmo.mma.admin.infrastructures.exceptions.InvalidPathException;
 
