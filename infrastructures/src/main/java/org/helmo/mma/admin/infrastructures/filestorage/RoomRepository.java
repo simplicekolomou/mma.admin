@@ -33,4 +33,8 @@ public class RoomRepository extends CsvRepository<Room> {
         }
         return room;
     }
+    @Override
+    public Room getById(String id) {
+        return getAll().stream().filter(room -> room.idRoom().equals(id)).findFirst().orElse(null);
+    }
 }

@@ -1,4 +1,4 @@
-package org.helmo.mma.admin.domains.services;
+package org.helmo.mma.admin.domains.ports;
 
 import java.util.List;
 
@@ -7,10 +7,11 @@ import java.util.List;
  * The contents of the file must respect the following formatting: column,column,column.
  * @param <T> : The T parameter is defined by the concrete type of the loaded elements.
  */
-public interface ICSVRepository<T> {
+public interface UserAndRoomDao<T> {
     /**
      * this generic method loads elements from a cvs file.
      * @return : returns the list of loaded items.
      */
-    List<T> load();
+    List<T> getAll();
+    T getById(String id);
 }

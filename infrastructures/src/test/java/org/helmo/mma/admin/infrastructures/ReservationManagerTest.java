@@ -3,10 +3,10 @@ package org.helmo.mma.admin.infrastructures;
 import net.fortuna.ical4j.model.component.VEvent;
 import net.fortuna.ical4j.model.property.*;
 import org.helmo.mma.admin.domains.Slot;
-import org.helmo.mma.admin.domains.entities.Event;
+import org.helmo.mma.admin.domains.entities.Reservation;
 import org.helmo.mma.admin.infrastructures.exceptions.InvalidPathException;
 import org.helmo.mma.admin.infrastructures.filestorage.CalendarManager;
-import org.helmo.mma.admin.infrastructures.filestorage.EventManager;
+import org.helmo.mma.admin.infrastructures.filestorage.ReservationManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,25 +25,26 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-class EventManagerTest {
+class ReservationManagerTest {
     @Mock
     private CalendarManager calendarManager;
-    private EventManager eventManager;
+    private ReservationManager eventManager;
     private final Path path = Paths.get("src/test/resources/calendar.ics");
+    private final Path userFile = Paths.get("src/test/resources/users.csv");
     private final Path temporalPath = Paths.get("src/test/resources/temporalFile.ics");
     @Mock
     private VEvent vEvent;
     private LocalDate date;
-    private Event myEvent;
+    private Reservation reservation;
 
     @BeforeEach
     void setUp() throws InvalidPathException, IOException {
         Files.copy(path, temporalPath, StandardCopyOption.REPLACE_EXISTING);
-        eventManager = new EventManager(temporalPath.toString());
+        eventManager = new ReservationManager(temporalPath.toString(), userFile.toString());
         calendarManager = mock(CalendarManager.class);
         date = LocalDate.now();
         vEvent = mock(VEvent.class);
-        myEvent = new Event("LC3", "example@gmail.com", "my event", "AF0001", date, new Slot(LocalTime.of(10, 0), LocalTime.of(11, 0)), "description");
+        reservation = new Reservation("LC3", "AF0001", date, new Slot(LocalTime.of(10, 0), LocalTime.of(11, 0)),"description", 6, 1);
     }
 
     @AfterEach
@@ -60,8 +61,8 @@ class EventManagerTest {
         when(vEvent.getProperty("organizer")).thenReturn(Optional.of(new Organizer("MAILTO:example@gmail.com")));
         when(vEvent.getProperty("uid")).thenReturn(Optional.of(new Uid("default_dtstamp-AF0001")));
 
-        eventManager.addEvent(myEvent);
-        List<Event> events = eventManager.loadRoomEventForADate("LC3", date);
+        eventManager.addEvent(reservation);
+        List<Reservation> events = eventManager.loadRoomEventForADate("LC3", date);
         assertNotNull(events);
         assertFalse(events.isEmpty());
         assertEquals("LC3", events.get(0).idRoom());
@@ -77,8 +78,8 @@ class EventManagerTest {
         when(vEvent.getProperty("organizer")).thenReturn(Optional.of(new Organizer("MAILTO:example@gmail.com")));
         when(vEvent.getProperty("uid")).thenReturn(Optional.of(new Uid("default_dtstamp-AF0001")));
 
-        eventManager.addEvent(myEvent);
-        Event foundEvent = eventManager.getEvent(date, "LC3", LocalTime.of(10, 0));
+        eventManager.addEvent(reservation);
+        Reservation foundEvent = eventManager.getReservation(date, "LC3", LocalTime.of(10, 0));
         assertNotNull(foundEvent);
         assertEquals("LC3", foundEvent.idRoom());
     }
@@ -91,8 +92,8 @@ class EventManagerTest {
         when(vEvent.getProperty("organizer")).thenReturn(Optional.of(new Organizer("MAILTO:example@gmail.com")));
         when(vEvent.getProperty("uid")).thenReturn(Optional.of(new Uid("default_dtstamp-AF0001")));
 
-        eventManager.addEvent(myEvent);
-        List<Event> events = eventManager.loadEventsForToday(date);
+        eventManager.addEvent(reservation);
+        List<Reservation> events = eventManager.loadReservationsForToday(date);
         assertNotNull(events);
         assertFalse(events.isEmpty());
     }

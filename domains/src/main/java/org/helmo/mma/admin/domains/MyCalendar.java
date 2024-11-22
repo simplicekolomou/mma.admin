@@ -1,10 +1,10 @@
 package org.helmo.mma.admin.domains;
 
-import org.helmo.mma.admin.domains.entities.Event;
+import org.helmo.mma.admin.domains.entities.Reservation;
 import org.helmo.mma.admin.domains.entities.Room;
-import org.helmo.mma.admin.domains.services.ICalendarRepository;
-import org.helmo.mma.admin.domains.services.IMyCalendar;
-import org.helmo.mma.admin.domains.services.IWorkingDaySlot;
+import org.helmo.mma.admin.domains.ports.ICalendarRepository;
+import org.helmo.mma.admin.domains.ports.IMyCalendar;
+import org.helmo.mma.admin.domains.ports.IWorkingDaySlot;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -62,12 +62,13 @@ public class MyCalendar implements IMyCalendar {
      */
     @Override
     public boolean isRoomsAvailable(String idRoom, LocalDate date, Slot slot) {
-        for (Event event : repository.loadRoomEventForADate(idRoom, date)) {
+        List<Reservation> reservations = repository.loadRoomReservationForADate(idRoom, date);
+        for (Reservation reservation : reservations) {
             // Vérifier si l'événement est à la même date et dans la même salle
-            if (event.date().equals(date) && event.idRoom().equals(idRoom)) {
+            if (reservation.date().equals(date) && reservation.idRoom().equals(idRoom)) {
                 // Vérifier si les créneaux se chevauchent
-                List<Slot> enventSlots = workingDaySlot.generateSlots(slot.start(), slot.end());
-                boolean isOverlapping = isOverlapping(enventSlots, event);
+                List<Slot> reservationSlot = workingDaySlot.generateSlots(slot.start(), slot.end());
+                boolean isOverlapping = isOverlapping(reservationSlot, reservation);
                 // Si un chevauchement est trouvé, la salle n'est pas disponible
                 if (isOverlapping) {
                     return false;
@@ -77,9 +78,9 @@ public class MyCalendar implements IMyCalendar {
         return true;
     }
 
-    private boolean isOverlapping(List<Slot> eventSlots, Event event) {
-        for (Slot slot : eventSlots) {
-            if (event.slot().start().isBefore(slot.end()) && slot.start().isBefore(event.slot().end())) {
+    private boolean isOverlapping(List<Slot> reservationSlot, Reservation reservation) {
+        for (Slot slot : reservationSlot) {
+            if (reservation.slot().start().isBefore(slot.end()) && slot.start().isBefore(reservation.slot().end())) {
                 return true;
             }
         }
@@ -94,8 +95,8 @@ public class MyCalendar implements IMyCalendar {
      * @return : returns the reservation if found, null otherwise.
      */
     @Override
-    public Event searchReservation(LocalDate date, String idRoom, LocalTime startTime) {
-        return repository.getEvent(date, idRoom, startTime);
+    public Reservation searchReservation(LocalDate date, String idRoom, LocalTime startTime) {
+        return repository.getReservation(date, idRoom, startTime);
     }
 
     /**

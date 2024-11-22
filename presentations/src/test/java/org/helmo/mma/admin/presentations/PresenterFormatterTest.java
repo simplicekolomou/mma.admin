@@ -1,10 +1,10 @@
 package org.helmo.mma.admin.presentations;
 
-import org.helmo.mma.admin.domains.AllRooms;
 import org.helmo.mma.admin.domains.Proposal;
 import org.helmo.mma.admin.domains.Slot;
 import org.helmo.mma.admin.domains.entities.Room;
-import org.helmo.mma.admin.domains.services.IMyCalendar;
+import org.helmo.mma.admin.domains.ports.IMyCalendar;
+import org.helmo.mma.admin.domains.ports.UserAndRoomDao;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -25,13 +25,13 @@ class PresenterFormatterTest {
     @Mock
     private IMyCalendar calendarMock;
     @Mock
-    private AllRooms roomsMock;
+    private UserAndRoomDao roomsMock;
     private PresenterFormatter presenterFormatter;
     private Room room;
     @BeforeEach
     void setUp() {
         calendarMock = mock(IMyCalendar.class);
-        roomsMock = mock(AllRooms.class);
+        roomsMock = mock(UserAndRoomDao.class);
         presenterFormatter = new PresenterFormatter(calendarMock, roomsMock);
         room = new Room("LC2", "Mezza", 20);
     }
@@ -51,7 +51,7 @@ class PresenterFormatterTest {
 
         when(calendarMock.buildCalendar(any(LocalDate.class), anyList())).thenReturn(gridData);
         when(calendarMock.getSlots()).thenReturn(List.of(slot1, slot2));
-        when(roomsMock.getRooms()).thenReturn(List.of(room));
+        when(roomsMock.getAll()).thenReturn(List.of(room));
 
         StringBuilder result = presenterFormatter.formatGrid(date);
 

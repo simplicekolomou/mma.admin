@@ -2,7 +2,7 @@ package org.helmo.mma.admin.presentations;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.helmo.mma.admin.domains.*;
-import org.helmo.mma.admin.domains.entities.Event;
+import org.helmo.mma.admin.domains.entities.Reservation;
 import org.helmo.mma.admin.domains.exceptions.NotFoundRoomException;
 import org.helmo.mma.admin.domains.exceptions.NotFoundUserException;
 import org.helmo.mma.admin.domains.exceptions.OccupiedException;
@@ -12,10 +12,7 @@ import java.io.IOException;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Scanner;
-import java.util.regex.Pattern;
+import java.util.*;
 
 /**
  * This manages data presentation
@@ -78,9 +75,9 @@ public class Presenter {
     }
 
     private void requestManagerCase3(Scanner sc) {
-        Event event = findReservation(sc);
+        Reservation event = findReservation(sc);
         if(event != null){
-            ReservationDatas reservationDatas = services.eventMapper().eventToEventDTO(event);
+            ReservationDatas reservationDatas = services.eventMapper().ReservationToReservationDto(event);
             StringBuilder formattedEvent = formatter.formatEvent(reservationDatas);
             view.displayEvent(formattedEvent);
         }else {
@@ -100,20 +97,21 @@ public class Presenter {
             LocalTime endTime = view.consoleValidTime(sc, "Encoder l'heure de fin (HH:MM) : ");
             String description = view.consoleInput(sc, "Encoder la description de la reservation : ");
             int nbrePerson = view.consoleValidInt(sc, "Encoder le nombre de personnes : ");
-            int idService = view.consoleValidInt(sc, "Encoder l'identifiant du service : ");
+            view.displayServices(formatter.formatedService(services.proposalServices().getAllServices()));
+            Set<Integer> selectedServices = view.selectServices(sc);
+            selectedServices.forEach(service -> System.out.println("Service ID: " + service));
             Reservation reservation = new Reservation(idRoom, matricule, LocalDate.parse(date),
-                    new Slot(startTime, endTime), description, nbrePerson, idService);
-
-            processReservation(reservation, date);
+                    new Slot(startTime, endTime), description, nbrePerson);
+            processReservation(reservation, date, selectedServices);
         }catch (IOException e){
             LOGGER.error("Erreur de saisie : ", e);
         }
     }
 
-    private void processReservation(Reservation reservation, String date) {
+    private void processReservation(Reservation reservation, String date, Set<Integer> selectedServices) {
         try {
             if (services.request().isValidReservation(reservation)) {
-                services.request().addReservation(reservation);
+                services.request().addReservation(reservation, selectedServices);
                 formatter.formatGrid(date);
                 view.displayGrid(formatter.formatGrid(date), reservation.date().toString());
             } else {
@@ -155,7 +153,7 @@ public class Presenter {
      * This method is used to search for a reservation.
      * @return : it returns the reservation if found, displays: no match found otherwise.
      */
-    public Event findReservation(Scanner sc) {
+    public Reservation findReservation(Scanner sc) {
         try {
             LocalDate date = view.encodeDate(sc);
             sc.nextLine();

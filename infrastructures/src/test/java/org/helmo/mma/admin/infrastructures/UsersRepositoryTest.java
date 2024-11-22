@@ -62,7 +62,7 @@ class UsersRepositoryTest {
     }
     @Test
     void shoul_load_users_from_valid_csvFile(){
-        users = repository.load();
+        users = repository.getAll();
         assertNotNull(users);
         assertEquals(10, users.size());
         assertEquals("Jean Dupont", users.get(0).name());

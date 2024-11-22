@@ -1,11 +1,9 @@
-package org.helmo.mma.admin.domains.services;
+package org.helmo.mma.admin.domains.ports;
 
 import org.helmo.mma.admin.domains.Slot;
 
-import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
-import java.util.Map;
 
 public interface IWorkingDaySlot {
     List<Slot> generateSlots();

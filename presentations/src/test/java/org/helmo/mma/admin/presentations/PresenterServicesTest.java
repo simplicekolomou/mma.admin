@@ -2,8 +2,8 @@ package org.helmo.mma.admin.presentations;
 
 import org.helmo.mma.admin.domains.ProposalGenerator;
 import org.helmo.mma.admin.domains.ReservationRequest;
-import org.helmo.mma.admin.domains.services.IEventDTO;
-import org.helmo.mma.admin.domains.services.IMyCalendar;
+import org.helmo.mma.admin.domains.ports.IReservationDto;
+import org.helmo.mma.admin.domains.ports.IMyCalendar;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -18,7 +18,7 @@ class PresenterServicesTest {
     @Mock
     ReservationRequest request;
     @Mock
-    IEventDTO eventMapper;
+    IReservationDto eventMapper;
     @Mock
     ProposalGenerator proposalGenerator;
 
@@ -26,7 +26,7 @@ class PresenterServicesTest {
     void setUp() {
         calendar = mock(IMyCalendar.class);
         request = mock(ReservationRequest.class);
-        eventMapper = mock(IEventDTO.class);
+        eventMapper = mock(IReservationDto.class);
         proposalGenerator = mock(ProposalGenerator.class);
         services = new PresenterServices(calendar, request, eventMapper, proposalGenerator);
     }

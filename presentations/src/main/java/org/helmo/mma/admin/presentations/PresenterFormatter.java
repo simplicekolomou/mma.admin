@@ -1,10 +1,13 @@
 package org.helmo.mma.admin.presentations;
 
-import org.helmo.mma.admin.domains.AllRooms;
 import org.helmo.mma.admin.domains.Proposal;
 import org.helmo.mma.admin.domains.ReservationDatas;
 import org.helmo.mma.admin.domains.Slot;
-import org.helmo.mma.admin.domains.services.IMyCalendar;
+import org.helmo.mma.admin.domains.entities.Room;
+import org.helmo.mma.admin.domains.entities.Service;
+import org.helmo.mma.admin.domains.ports.IMyCalendar;
+import org.helmo.mma.admin.domains.ports.UserAndRoomDao;
+
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -15,14 +18,14 @@ import java.util.Map;
  */
 public class PresenterFormatter {
     private final IMyCalendar calendar;
-    private final AllRooms rooms;
+    private final UserAndRoomDao<Room> rooms;
 
     /**
      * Constructor
      * @param calendar : the calendar
      * @param rooms : the rooms
      */
-    public PresenterFormatter(IMyCalendar calendar, AllRooms rooms){
+    public PresenterFormatter(IMyCalendar calendar, UserAndRoomDao<Room> rooms){
         this.calendar = calendar;
         this.rooms = rooms;
     }
@@ -34,7 +37,7 @@ public class PresenterFormatter {
      */
     public StringBuilder formatGrid(String date) {
         StringBuilder grid = new StringBuilder();
-        Map<String, Map<Slot, Boolean>> receivedGrid = calendar.buildCalendar(LocalDate.parse(date), rooms.getRooms());
+        Map<String, Map<Slot, Boolean>> receivedGrid = calendar.buildCalendar(LocalDate.parse(date), rooms.getAll());
 
         appendGridHeader(grid);
         appendGridRows(grid, receivedGrid);
@@ -148,6 +151,18 @@ public class PresenterFormatter {
         builder.append(description);
         String user = "Responsable : "+reservationDatas.user();
         builder.append(user);
+        return builder;
+    }
+
+    public StringBuilder formatedService(List<Service> allServices) {
+        StringBuilder builder = new StringBuilder();
+        builder.append("+----------------------------------------------+\n");
+        builder.append("| Id | Description                             |\n");
+        builder.append("+----------------------------------------------+\n");
+        for (Service service : allServices) {
+            builder.append(String.format("| %-2d | %-40s |\n", service.idService(), service.description()));
+        }
+        builder.append("+----------------------------------------------+\n");
         return builder;
     }
 }

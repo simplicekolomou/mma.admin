@@ -1,7 +1,7 @@
 package org.helmo.mma.admin.domains;
 
 import org.helmo.mma.admin.domains.entities.Room;
-import org.helmo.mma.admin.domains.services.ICSVRepository;
+import org.helmo.mma.admin.domains.ports.UserAndRoomDao;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,8 +17,8 @@ public class AllRooms {
      * Constructor
      * @param repository : room repository. It loads all the rooms in the csv file.
      */
-    public AllRooms(ICSVRepository<Room> repository){
-        this.rooms = repository.load();
+    public AllRooms(UserAndRoomDao<Room> repository){
+        this.rooms = repository.getAll();
     }
 
     /**

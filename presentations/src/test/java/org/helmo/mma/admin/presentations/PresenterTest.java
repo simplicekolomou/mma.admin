@@ -3,13 +3,13 @@ package org.helmo.mma.admin.presentations;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.helmo.mma.admin.domains.*;
-import org.helmo.mma.admin.domains.entities.Event;
+import org.helmo.mma.admin.domains.entities.Reservation;
 import org.helmo.mma.admin.domains.exceptions.NotFoundRoomException;
 import org.helmo.mma.admin.domains.exceptions.NotFoundUserException;
 import org.helmo.mma.admin.domains.exceptions.OccupiedException;
 import org.helmo.mma.admin.domains.exceptions.OutOfCapacityException;
-import org.helmo.mma.admin.domains.services.IEventDTO;
-import org.helmo.mma.admin.domains.services.IMyCalendar;
+import org.helmo.mma.admin.domains.ports.IReservationDto;
+import org.helmo.mma.admin.domains.ports.IMyCalendar;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,7 +41,7 @@ class PresenterTest {
     @Mock
     private IMyCalendar calendar;
     @Mock
-    private IEventDTO eventMapper;
+    private IReservationDto eventMapper;
     private ReservationRequest request;
 
     @BeforeEach
@@ -52,7 +52,7 @@ class PresenterTest {
         presenter = new Presenter(formatter, view, services);
         proposals = mock(ProposalGenerator.class);
         calendar = mock(IMyCalendar.class);
-        eventMapper = mock(IEventDTO.class);
+        eventMapper = mock(IReservationDto.class);
         request = mock(ReservationRequest.class);
     }
 
@@ -98,18 +98,18 @@ class PresenterTest {
         Scanner scanner = new Scanner(System.in);
 
         // Configurer les mocks pour retourner les valeurs attendues
-        Event event = new Event("R001", "", "", "A12345", LocalDate.of(2024, 11, 03), new Slot(LocalTime.of(10, 0), LocalTime.of(11, 0)), "Réunion");
+        Reservation reservation = new Reservation("R001", "A12345", LocalDate.of(2024, 11, 03), new Slot(LocalTime.of(10, 0), LocalTime.of(11, 0)), "Réunion", 5, 1);
         when(view.encodeDate(scanner)).thenReturn(LocalDate.of(2024, 11, 03));
         when(services.calendar()).thenReturn(calendar);
         when(services.eventMapper()).thenReturn(eventMapper);
-        when(presenter.findReservation(scanner)).thenReturn(event);
+        when(presenter.findReservation(scanner)).thenReturn(reservation);
 
         // Appeler la méthode requestManager avec le choix 3
         presenter.requestManager(scanner, 3);
-        Event result = presenter.findReservation(scanner);
+        Reservation result = presenter.findReservation(scanner);
 
         // Vérification
-        assertEquals(event, result);
+        assertEquals(reservation, result);
         verify(view).displayEvent(any());
     }
     @Test
@@ -162,7 +162,7 @@ class PresenterTest {
                 """;
         System.setIn(new ByteArrayInputStream(simulatedInput.getBytes()));
         Scanner scanner = new Scanner(System.in);
-        Event event = new Event("R001", "", "", "A12345", LocalDate.now(), new Slot(LocalTime.of(10, 0), LocalTime.of(11, 0)), "Réunion");
+        Reservation event = new Reservation("R001", "A12345", LocalDate.now(), new Slot(LocalTime.of(10, 0), LocalTime.of(11, 0)), "Réunion", 5, 1);
         when(view.encodeDate(scanner)).thenReturn(LocalDate.of(2024, 11, 03));
         when(services.calendar()).thenReturn(calendar);
         when(services.calendar().searchReservation(any(), any(), any())).thenReturn(event);
@@ -184,7 +184,7 @@ class PresenterTest {
         when(view.encodeDate(scanner)).thenReturn(LocalDate.of(2024, 11, 03));
         when(services.calendar()).thenReturn(calendar);
         when(services.eventMapper()).thenReturn(eventMapper);
-        Event result = presenter.findReservation(scanner);
+        Reservation result = presenter.findReservation(scanner);
 
         assertNull(result);
     }

@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Scanner;
+import java.util.Set;
 
 public interface IView {
     void displayGrid(StringBuilder grid, String date);
@@ -17,4 +18,6 @@ public interface IView {
     void displayEvent(StringBuilder event);
     void displayProposals(StringBuilder proposals);
     Duration promptDuration(Scanner sc) throws IOException;
+    Set<Integer> selectServices(Scanner sc);
+    void displayServices(StringBuilder services);
 }

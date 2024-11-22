@@ -15,6 +15,7 @@ dependencies {
     //jopt-simple
     implementation 'net.sf.jopt-simple:jopt-simple:6.0-alpha-3'
     implementation 'org.mnode.ical4j:ical4j:4.0.4'
+    implementation 'mysql:mysql-connector-java:8.0.33'
 }
 
 application {

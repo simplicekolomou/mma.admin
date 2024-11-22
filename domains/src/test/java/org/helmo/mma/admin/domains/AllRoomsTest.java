@@ -1,7 +1,7 @@
 package org.helmo.mma.admin.domains;
 
 import org.helmo.mma.admin.domains.entities.Room;
-import org.helmo.mma.admin.domains.services.ICSVRepository;
+import org.helmo.mma.admin.domains.ports.UserAndRoomDao;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -14,11 +14,11 @@ import static org.mockito.Mockito.when;
 
 class AllRoomsTest {
     @Mock
-    private ICSVRepository<Room> repository;
+    private UserAndRoomDao<Room> repository;
     private AllRooms allRooms;
     @BeforeEach
     void setUp() {
-        repository = mock(ICSVRepository.class);
+        repository = mock(UserAndRoomDao.class);
     }
 
     @Test
@@ -26,7 +26,7 @@ class AllRoomsTest {
         // Simuler le chargement de plusieurs salles
         Room room1 = new Room("R1", "Room 1", 10);
         Room room2 = new Room("R2", "Room 2", 20);
-        when(repository.load()).thenReturn(Arrays.asList(room1, room2));
+        when(repository.getAll()).thenReturn(Arrays.asList(room1, room2));
 
         allRooms = new AllRooms(repository);
 
@@ -38,7 +38,7 @@ class AllRoomsTest {
     @Test
     public void should_construct_empty_list_when_repository_is_null() {
         // Simuler un fichier vide
-        when(repository.load()).thenReturn(Collections.emptyList());
+        when(repository.getAll()).thenReturn(Collections.emptyList());
 
         allRooms = new AllRooms(repository);
 
@@ -51,7 +51,7 @@ class AllRoomsTest {
         // Simuler le chargement de plusieurs salles
         Room room1 = new Room("R1", "Room 1", 10);
         Room room2 = new Room("R2", "Room 2", 20);
-        when(repository.load()).thenReturn(Arrays.asList(room1, room2));
+        when(repository.getAll()).thenReturn(Arrays.asList(room1, room2));
 
         allRooms = new AllRooms(repository);
 
@@ -66,7 +66,7 @@ class AllRoomsTest {
         // Simuler le chargement de plusieurs salles
         Room room1 = new Room("R1", "Room 1", 10);
         Room room2 = new Room("R2", "Room 2", 20);
-        when(repository.load()).thenReturn(Arrays.asList(room1, room2));
+        when(repository.getAll()).thenReturn(Arrays.asList(room1, room2));
 
         allRooms = new AllRooms(repository);
 
@@ -80,7 +80,7 @@ class AllRoomsTest {
         // Simuler le chargement de plusieurs salles
         Room room1 = new Room("R1", "Room 1", 10);
         Room room2 = new Room("R2", "Room 2", 20);
-        when(repository.load()).thenReturn(Arrays.asList(room1, room2));
+        when(repository.getAll()).thenReturn(Arrays.asList(room1, room2));
 
         allRooms = new AllRooms(repository);
 
@@ -95,7 +95,7 @@ class AllRoomsTest {
         // Simuler le chargement de plusieurs salles
         Room room1 = new Room("R1", "Room 1", 10);
         Room room2 = new Room("R2", "Room 2", 20);
-        when(repository.load()).thenReturn(Arrays.asList(room1, room2));
+        when(repository.getAll()).thenReturn(Arrays.asList(room1, room2));
 
         allRooms = new AllRooms(repository);
 

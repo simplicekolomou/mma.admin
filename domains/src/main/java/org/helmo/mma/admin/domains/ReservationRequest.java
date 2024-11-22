@@ -1,27 +1,29 @@
 package org.helmo.mma.admin.domains;
-import org.helmo.mma.admin.domains.entities.Event;
+import org.helmo.mma.admin.domains.entities.Reservation;
 import org.helmo.mma.admin.domains.entities.Room;
 import org.helmo.mma.admin.domains.entities.User;
 import org.helmo.mma.admin.domains.exceptions.NotFoundRoomException;
 import org.helmo.mma.admin.domains.exceptions.NotFoundUserException;
 import org.helmo.mma.admin.domains.exceptions.OccupiedException;
 import org.helmo.mma.admin.domains.exceptions.OutOfCapacityException;
-import org.helmo.mma.admin.domains.services.IMyCalendar;
-import org.helmo.mma.admin.domains.services.ICalendarRepository;
-import org.helmo.mma.admin.domains.services.IEventDTO;
+import org.helmo.mma.admin.domains.ports.IMyCalendar;
+import org.helmo.mma.admin.domains.ports.ICalendarRepository;
+import org.helmo.mma.admin.domains.ports.IReservationDto;
+import org.helmo.mma.admin.domains.ports.UserAndRoomDao;
 
 import java.time.LocalTime;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * This class validates a reservation request.
  */
 public class ReservationRequest {
-    private final AllRooms rooms;
-    private final AllUsers users;
+    private final UserAndRoomDao<Room> rooms;
+    private final UserAndRoomDao<User> users;
     private final ICalendarRepository calendarRepo;
     private final IMyCalendar calendar;
-    private final IEventDTO mapper;
+    private final IReservationDto mapper;
 
     /**
      * Constructor
@@ -31,7 +33,7 @@ public class ReservationRequest {
      * @param calendarRepository : the calendarRepository, which loads the day's events.
      * @param mapper : the mapper, which maps a reservation to an event prior to storage.
      */
-    public ReservationRequest(IMyCalendar calendar, AllRooms rooms, AllUsers users, ICalendarRepository calendarRepository, IEventDTO mapper){
+    public ReservationRequest(IMyCalendar calendar, UserAndRoomDao<Room> rooms, UserAndRoomDao<User> users, ICalendarRepository calendarRepository, IReservationDto mapper){
         this.rooms = rooms;
         this.calendarRepo = calendarRepository;
         this.users = users;
@@ -59,7 +61,7 @@ public class ReservationRequest {
     }
 
     private boolean isRoomAvailable(Reservation reservation) {
-        Map<String, Map<Slot, Boolean>> calendarMap = calendar.buildCalendar(reservation.date(), rooms.getRooms());
+        Map<String, Map<Slot, Boolean>> calendarMap = calendar.buildCalendar(reservation.date(), rooms.getAll());
 
         for (Map.Entry<String, Map<Slot, Boolean>> room : calendarMap.entrySet()) {
             if (room.getKey().equals(reservation.idRoom())) {
@@ -93,19 +95,17 @@ public class ReservationRequest {
 
 
     private boolean isExistingUser(Reservation reservation) throws NotFoundUserException {
-        for(User user:users.getUsers()){
-            if(user.matricule().equals(reservation.matricule())){
-                return true;
-            }
+        User user = users.getById(reservation.matricule());
+        if(user != null){
+            return true;
         }
-        throw new NotFoundUserException("Matricule inconnu");
+        throw new NotFoundUserException("Utilisateur inconnu");
     }
 
     private boolean isExistingRoom(Reservation reservation) throws NotFoundRoomException {
-        for(Room room:rooms.getRooms()){
-            if(room.idRoom().equals(reservation.idRoom())){
-                return true;
-            }
+        Room room = rooms.getById(reservation.idRoom());
+        if(room != null){
+            return true;
         }
         throw new NotFoundRoomException("Salle inconnue");
     }
@@ -117,7 +117,7 @@ public class ReservationRequest {
      * @return : returns true if the room has sufficient capacity, false otherwise.
      */
     public boolean isCapacitySufficient(String idRoom, int nbPersonne) throws OutOfCapacityException {
-        Room room = rooms.getRoomById(idRoom);
+        Room room = rooms.getById(idRoom);
         if (room.capacity() >= nbPersonne) {
             return true;
         }
@@ -128,8 +128,7 @@ public class ReservationRequest {
      * This method add a reservation
      * @param reservation : the reservation to be add
      */
-    public void addReservation(Reservation reservation) {
-        Event event = mapper.reservationToEvent(reservation);
-        calendarRepo.addEvent(event);
+    public void addReservation(Reservation reservation, Set<Integer> selectedServices) throws OccupiedException {
+        calendarRepo.addReservation(reservation, selectedServices);
     }
 }

@@ -36,4 +36,9 @@ public class UsersRepository extends CsvRepository<User> {
         }
         return user;
     }
+
+    @Override
+    public User getById(String id) {
+        return getAll().stream().filter(user -> user.matricule().equals(id)).findFirst().orElse(null);
+    }
 }

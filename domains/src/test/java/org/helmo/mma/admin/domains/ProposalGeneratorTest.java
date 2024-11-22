@@ -1,8 +1,9 @@
 package org.helmo.mma.admin.domains;
 
 import org.helmo.mma.admin.domains.entities.Room;
-import org.helmo.mma.admin.domains.services.IMyCalendar;
-import org.helmo.mma.admin.domains.services.IWorkingDaySlot;
+import org.helmo.mma.admin.domains.ports.IMyCalendar;
+import org.helmo.mma.admin.domains.ports.IWorkingDaySlot;
+import org.helmo.mma.admin.domains.ports.UserAndRoomDao;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -25,7 +26,7 @@ class ProposalGeneratorTest {
     @Mock
     private IMyCalendar calendarMock;
     @Mock
-    private AllRooms roomsMock;
+    private UserAndRoomDao<Room> roomsMock;
     @Mock
     private IWorkingDaySlot workingDaySlotMock;
     private ProposalGenerator generator;
@@ -38,9 +39,9 @@ class ProposalGeneratorTest {
     @BeforeEach
     void setUp() throws IOException {
         calendarMock = mock(IMyCalendar.class);
-        roomsMock = mock(AllRooms.class);
+        roomsMock = mock(UserAndRoomDao.class);
         workingDaySlotMock = mock(IWorkingDaySlot.class);
-        generator = new ProposalGenerator(calendarMock, roomsMock, workingDaySlotMock);
+        generator = new ProposalGenerator(calendarMock, workingDaySlotMock, roomsMock);
 
         room1 = new Room("LC1", "Room1", 10);
         room2 = new Room("LC2", "Room2", 5);
@@ -52,7 +53,7 @@ class ProposalGeneratorTest {
 
     @Test
     void should_return_rooms_with_enough_capacity () throws Exception {
-        when(roomsMock.getRooms()).thenReturn(Arrays.asList(room1, room2));
+        when(roomsMock.getAll()).thenReturn(Arrays.asList(room1, room2));
 
         // Accéder à la méthode privée avec la réflexion
         Method method = ProposalGenerator.class.getDeclaredMethod("sufficientCapacities", int.class);
@@ -67,7 +68,7 @@ class ProposalGeneratorTest {
     @Test
     void generateProposalsShouldReturnCorrectProposals() {
         // Configuration des mocks pour les salles disponibles et leur capacité
-        when(roomsMock.getRooms()).thenReturn(Collections.singletonList(room1));
+        when(roomsMock.getAll()).thenReturn(Collections.singletonList(room1));
 
         // Mocks pour générer des créneaux horaires disponibles
         Slot slot1 = new Slot(LocalTime.of(9, 0), LocalTime.of(9, 30));
@@ -96,7 +97,7 @@ class ProposalGeneratorTest {
     @Test
     void should_return_correct_proposals() {
         // Mock des salles
-        when(roomsMock.getRooms()).thenReturn(Collections.singletonList(room1));
+        when(roomsMock.getAll()).thenReturn(Collections.singletonList(room1));
 
         // Ajout d'un créneau qui commence à 9h00
         Slot slot3 = new Slot(LocalTime.of(9, 0), LocalTime.of(10, 0));

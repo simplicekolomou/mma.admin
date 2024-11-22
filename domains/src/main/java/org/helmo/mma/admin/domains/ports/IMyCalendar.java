@@ -1,7 +1,7 @@
-package org.helmo.mma.admin.domains.services;
+package org.helmo.mma.admin.domains.ports;
 
 import org.helmo.mma.admin.domains.Slot;
-import org.helmo.mma.admin.domains.entities.Event;
+import org.helmo.mma.admin.domains.entities.Reservation;
 import org.helmo.mma.admin.domains.entities.Room;
 
 import java.time.LocalDate;
@@ -15,6 +15,6 @@ import java.util.Map;
 public interface IMyCalendar {
     Map<String, Map<Slot, Boolean>> buildCalendar(LocalDate date, List<Room> rooms);
     List<Slot> getSlots();
-    Event searchReservation(LocalDate date, String idRoom, LocalTime startTime);
+    Reservation searchReservation(LocalDate date, String idRoom, LocalTime startTime);
     boolean isRoomsAvailable(String idRoom, LocalDate date, Slot slot);
 }

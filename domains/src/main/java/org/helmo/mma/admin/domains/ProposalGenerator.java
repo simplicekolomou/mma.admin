@@ -1,7 +1,8 @@
 package org.helmo.mma.admin.domains;
 import org.helmo.mma.admin.domains.entities.Room;
-import org.helmo.mma.admin.domains.services.IMyCalendar;
-import org.helmo.mma.admin.domains.services.IWorkingDaySlot;
+import org.helmo.mma.admin.domains.ports.IMyCalendar;
+import org.helmo.mma.admin.domains.ports.IWorkingDaySlot;
+import org.helmo.mma.admin.domains.ports.UserAndRoomDao;
 
 import java.time.Duration;
 import java.time.LocalDate;
@@ -15,25 +16,25 @@ import java.util.*;
 
 public class ProposalGenerator {
     private final IMyCalendar calendar;
-    private final AllRooms rooms;
+    private final UserAndRoomDao<Room> rooms;
     private final IWorkingDaySlot workingDaySlot;
 
     /**
      * Constructor
      * @param calendar : that day's calendar for rooms with a capacity equal to
      * or greater than the number of people.
-     * @param rooms : an instance of AllRoom, which loads all the rooms.
+     * @param rooms : an instance of roomRepository, which loads all the rooms.
      * @param workingDaySlot : an instance of WorkingDaySlots that generates time slots..
      */
-    public ProposalGenerator(IMyCalendar calendar, AllRooms rooms, IWorkingDaySlot workingDaySlot) {
+    public ProposalGenerator(IMyCalendar calendar, IWorkingDaySlot workingDaySlot, UserAndRoomDao<Room> rooms) {
         this.calendar = calendar;
-        this.rooms = rooms;
         this.workingDaySlot = workingDaySlot;
+        this.rooms = rooms;
     }
 
     private List<Room> sufficientCapacities(int nbPerson){
         List<Room> sufficientCapacities = new ArrayList<>();
-        for(Room room:rooms.getRooms()){
+        for(Room room:rooms.getAll()){
             if(room.capacity() >= nbPerson){
                 sufficientCapacities.add(room);
             }

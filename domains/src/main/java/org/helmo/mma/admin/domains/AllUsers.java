@@ -1,7 +1,7 @@
 package org.helmo.mma.admin.domains;
 
 import org.helmo.mma.admin.domains.entities.User;
-import org.helmo.mma.admin.domains.services.ICSVRepository;
+import org.helmo.mma.admin.domains.ports.UserAndRoomDao;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,8 +17,8 @@ public class AllUsers {
      * Constructor
      * @param repository : user repository. It loads all the users in the csv file.
      */
-    public AllUsers(ICSVRepository<User> repository){
-        this.users = repository.load();
+    public AllUsers(UserAndRoomDao<User> repository){
+        this.users = repository.getAll();
     }
 
     /**

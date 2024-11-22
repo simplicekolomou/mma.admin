@@ -1,9 +1,9 @@
 package org.helmo.mma.admin.domains;
 
-import org.helmo.mma.admin.domains.entities.Event;
+import org.helmo.mma.admin.domains.entities.Reservation;
 import org.helmo.mma.admin.domains.entities.Room;
-import org.helmo.mma.admin.domains.services.ICalendarRepository;
-import org.helmo.mma.admin.domains.services.IWorkingDaySlot;
+import org.helmo.mma.admin.domains.ports.ICalendarRepository;
+import org.helmo.mma.admin.domains.ports.IWorkingDaySlot;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -27,7 +27,7 @@ class MyCalendarTest {
     private LocalDate date;
     private Room room;
     private Slot slot;
-    private Event event;
+    private Reservation event;
 
     @BeforeEach
     void setUp() {
@@ -37,7 +37,7 @@ class MyCalendarTest {
         date = LocalDate.now();
         room = new Room("Room1", "Meeting Room", 10);
         slot = new Slot(LocalTime.of(9, 0), LocalTime.of(9, 30));
-        event = new Event(room.idRoom(), "example@gamil.com", "", "", date, new Slot(slot.start(), slot.end()), "Meeting");
+        event = new Reservation(room.idRoom(), "", date, new Slot(slot.start(), slot.end()), "Meeting", 5);
     }
 
     @Test
@@ -50,7 +50,7 @@ class MyCalendarTest {
         List<Room> rooms = Collections.singletonList(room);
 
         // Simulation de disponibilité de la salle
-        when(repositoryMock.loadRoomEventForADate(anyString(), any())).thenReturn(Collections.emptyList());
+        when(repositoryMock.loadRoomReservationForADate(anyString(), any())).thenReturn(Collections.emptyList());
 
         Map<String, Map<Slot, Boolean>> calendarMap = calendar.buildCalendar(date, rooms);
 
@@ -61,7 +61,7 @@ class MyCalendarTest {
 
     @Test
     void should_return_true_when_no_events_overlaps() {
-        when(repositoryMock.loadRoomEventForADate(anyString(), any())).thenReturn(Collections.emptyList());
+        when(repositoryMock.loadRoomReservationForADate(anyString(), any())).thenReturn(Collections.emptyList());
 
         boolean isAvailable = calendar.isRoomsAvailable(room.idRoom(), date, slot);
 
@@ -71,7 +71,7 @@ class MyCalendarTest {
     @Test
     void should_return_false_when_events_overlaps() {
         // Simulation du comportement de loadRoomEventForADate pour retourner l'événement en question
-        when(repositoryMock.loadRoomEventForADate(room.idRoom(), date))
+        when(repositoryMock.loadRoomReservationForADate(room.idRoom(), date))
                 .thenReturn(Collections.singletonList(event));
 
         // Simulation de generateSlots pour qu'il retourne des créneaux incluant celui du slot de test
@@ -87,17 +87,17 @@ class MyCalendarTest {
 
     @Test
     void should_return_event_when_exists() {
-        when(repositoryMock.getEvent(date, room.idRoom(), LocalTime.of(9, 0))).thenReturn(event);
+        when(repositoryMock.getReservation(date, room.idRoom(), LocalTime.of(9, 0))).thenReturn(event);
 
-        Event result = calendar.searchReservation(date, room.idRoom(), LocalTime.of(9, 0));
+        Reservation result = calendar.searchReservation(date, room.idRoom(), LocalTime.of(9, 0));
 
         assertEquals(event, result);
     }
     @Test
     void should_return_null_when_not_exists() {
-        when(repositoryMock.getEvent(date, room.idRoom(), LocalTime.of(9, 0))).thenReturn(null);
+        when(repositoryMock.getReservation(date, room.idRoom(), LocalTime.of(9, 0))).thenReturn(null);
 
-        Event result = calendar.searchReservation(date, room.idRoom(), LocalTime.of(9, 0));
+        Reservation result = calendar.searchReservation(date, room.idRoom(), LocalTime.of(9, 0));
 
         assertNull(result);
     }
@@ -105,7 +105,7 @@ class MyCalendarTest {
     @Test
     void should_true_when_no_event_for_room_and_date() {
         // Aucune réservation pour cette salle et cette date
-        when(repositoryMock.loadRoomEventForADate(room.idRoom(), date)).thenReturn(new ArrayList<>());
+        when(repositoryMock.loadRoomReservationForADate(room.idRoom(), date)).thenReturn(new ArrayList<>());
 
         // La salle doit être disponible
         boolean isAvailable = calendar.isRoomsAvailable(room.idRoom(), date, slot);
@@ -116,16 +116,15 @@ class MyCalendarTest {
     @Test
     void should_true_when_event_is_for_differnt_room() {
         // Création d'un événement dans une autre salle
-        Event differentRoomEvent = new Event(
+        Reservation differentRoomEvent = new Reservation(
                 "differentRoomId",
                 "example@gmail.com",
-                "",
-                "",
                 date,
                 new Slot(slot.start(), slot.end()),
-                "Other Meeting"
+                "",
+                5
         );
-        when(repositoryMock.loadRoomEventForADate(anyString(), any())).thenReturn(List.of(differentRoomEvent));
+        when(repositoryMock.loadRoomReservationForADate(anyString(), any())).thenReturn(List.of(differentRoomEvent));
 
         // La salle doit être disponible car l'événement est dans une autre salle
         boolean isAvailable = calendar.isRoomsAvailable(room.idRoom(), date, slot);
@@ -136,16 +135,15 @@ class MyCalendarTest {
     @Test
     void should_return_true_when_event_slots_do_not_overlap() {
         // Création d'un événement sans chevauchement avec le créneau testé
-        Event nonOverlappingEvent = new Event(
-                room.idRoom(),
-                "example@gmail.com",
-                "",
-                "",
-                date,
-                new Slot(slot.end().plusMinutes(1), slot.end().plusHours(1)),
-                "Non-overlapping Meeting"
+        Reservation nonOverlappingEvent = new Reservation(
+            room.idRoom(),
+            "example@gmail.com",
+            date,
+            new Slot(slot.end().plusMinutes(1), slot.end().plusHours(1)),
+            "Non-overlapping Meeting",
+            5
         );
-        when(repositoryMock.loadRoomEventForADate(room.idRoom(), date)).thenReturn(List.of(nonOverlappingEvent));
+        when(repositoryMock.loadRoomReservationForADate(room.idRoom(), date)).thenReturn(List.of(nonOverlappingEvent));
 
         // Simulation pour les créneaux générés (aucun chevauchement avec nonOverlappingEvent)
         when(workingDaySlotMock.generateSlots(slot.start(), slot.end())).thenReturn(List.of(slot));

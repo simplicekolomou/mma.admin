@@ -1,26 +1,27 @@
 package org.helmo.mma.admin.infrastructures.filestorage;
 
-import org.helmo.mma.admin.domains.entities.Event;
-import org.helmo.mma.admin.domains.services.ICalendarRepository;
+import org.helmo.mma.admin.domains.entities.Reservation;
+import org.helmo.mma.admin.domains.ports.ICalendarRepository;
 import org.helmo.mma.admin.infrastructures.exceptions.InvalidPathException;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Set;
 
 /**
  * This class is responsible for managing the calendar repository.
  */
 public class CalendarRepository implements ICalendarRepository {
-    private final EventManager eventManager;
+    private final ReservationManager reservationManager;
 
     /**
      * Constructor of the class CalendarRepository.
-     * @param filePath the path of the file.
+     * @param calendarFile the path of the file.
      * @throws InvalidPathException if the path is invalid.
      */
-    public CalendarRepository(String filePath) throws InvalidPathException {
-        this.eventManager = new EventManager(filePath);
+    public CalendarRepository(String calendarFile, String userFile) throws InvalidPathException {
+        this.reservationManager = new ReservationManager(calendarFile, userFile);
     }
 
     /**
@@ -29,17 +30,17 @@ public class CalendarRepository implements ICalendarRepository {
      * @return a list of events.
      */
     @Override
-    public List<Event> loadEventsForToday(LocalDate date) {
-        return eventManager.loadEventsForToday(date);
+    public List<Reservation> loadReservationForToday(LocalDate date) {
+        return reservationManager.loadReservationsForToday(date);
     }
 
     /**
      * This methode is used to add an event.
-     * @param event the event to be added.
+     * @param reservation the event to be added.
      */
     @Override
-    public void addEvent(Event event) {
-        eventManager.addEvent(event);
+    public void addReservation(Reservation reservation, Set<Integer> selectedServices) {
+        reservationManager.addEvent(reservation);
     }
 
     /**
@@ -49,8 +50,8 @@ public class CalendarRepository implements ICalendarRepository {
      * @return : a list of today's events.
      */
     @Override
-    public List<Event> loadRoomEventForADate(String idRoom, LocalDate date) {
-        return eventManager.loadRoomEventForADate(idRoom, date);
+    public List<Reservation> loadRoomReservationForADate(String idRoom, LocalDate date) {
+        return reservationManager.loadRoomEventForADate(idRoom, date);
     }
 
     /**
@@ -61,7 +62,7 @@ public class CalendarRepository implements ICalendarRepository {
      * @return : an event if it exists, otherwise null.
      */
     @Override
-    public Event getEvent(LocalDate date, String idRoom, LocalTime startTime) {
-        return eventManager.getEvent(date, idRoom, startTime);
+    public Reservation getReservation(LocalDate date, String idRoom, LocalTime startTime) {
+        return reservationManager.getReservation(date, idRoom, startTime);
     }
 }

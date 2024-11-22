@@ -5,7 +5,9 @@ import net.fortuna.ical4j.model.component.VEvent;
 import net.fortuna.ical4j.model.parameter.Cn;
 import net.fortuna.ical4j.model.property.*;
 import org.helmo.mma.admin.domains.Slot;
-import org.helmo.mma.admin.domains.entities.Event;
+import org.helmo.mma.admin.domains.entities.Reservation;
+import org.helmo.mma.admin.domains.entities.User;
+import org.helmo.mma.admin.domains.ports.UserAndRoomDao;
 import org.helmo.mma.admin.infrastructures.exceptions.InvalidPathException;
 
 import java.time.LocalDate;
@@ -18,16 +20,18 @@ import java.util.List;
 /**
  * This class is responsible for managing the events.
  */
-public class EventManager {
+public class ReservationManager {
     private final CalendarManager calendarManager;
+    private final UserAndRoomDao<User> userAndRoomDao;
 
     /**
      * Constructor of the class EventManager.
-     * @param filePath the path of the file.
+     * @param calendarFile the path of the file.
      * @throws InvalidPathException if the path is invalid.
      */
-    public EventManager(String filePath) throws InvalidPathException {
-        this.calendarManager = new CalendarManager(filePath);
+    public ReservationManager(String calendarFile, String userFile) throws InvalidPathException {
+        this.calendarManager = new CalendarManager(calendarFile);
+        this.userAndRoomDao = new UsersRepository(userFile);
     }
 
     /**
@@ -36,10 +40,10 @@ public class EventManager {
      * @param date the date.
      * @return a list of events.
      */
-    public List<Event> loadRoomEventForADate(String idRoom, LocalDate date) {
-        List<Event> roomEventsForToday = new ArrayList<>();
+    public List<Reservation> loadRoomEventForADate(String idRoom, LocalDate date) {
+        List<Reservation> roomEventsForToday = new ArrayList<>();
         for (VEvent vEvent : calendarManager.getAllEvents()) {
-            Event event = vEventToEvent(vEvent);
+            Reservation event = vEventToReservation(vEvent);
             if (event.idRoom().equals(idRoom) && event.date().equals(date)) {
                 roomEventsForToday.add(event);
             }
@@ -54,9 +58,9 @@ public class EventManager {
      * @param startTime the start time.
      * @return an event if it exists, otherwise null.
      */
-    public Event getEvent(LocalDate date, String idRoom, LocalTime startTime) {
-        List<Event> events = loadRoomEventForADate(idRoom, date);
-        for (Event event : events) {
+    public Reservation getReservation(LocalDate date, String idRoom, LocalTime startTime) {
+        List<Reservation> events = loadRoomEventForADate(idRoom, date);
+        for (Reservation event : events) {
             if (event.slot().start().equals(startTime)) {
                 return event;
             }
@@ -69,44 +73,44 @@ public class EventManager {
      * @param today the date of today.
      * @return a list of today's events.
      */
-    public List<Event> loadEventsForToday(LocalDate today) {
-        List<Event> todayEvents = new ArrayList<>();
+    public List<Reservation> loadReservationsForToday(LocalDate today) {
+        List<Reservation> todayReservations = new ArrayList<>();
         for (VEvent vEvent : calendarManager.getAllEvents()) {
             LocalDate eventDate = calendarManager.dateFormatter(vEvent.getProperty("DTSTART").get().getValue());
             if (eventDate.equals(today)) {
-                Event event = vEventToEvent(vEvent);
-                todayEvents.add(event);
+                Reservation event = vEventToReservation(vEvent);
+                todayReservations.add(event);
             }
         }
-        return todayEvents;
+        return todayReservations;
     }
 
     /**
      * This methode is used to add an event.
      * @param event the event to add.
      */
-    public void addEvent(Event event) {
+    public void addEvent(Reservation event) {
         if (event != null) {
             calendarManager.loadCalendar();
-            calendarManager.getCalendar().add(eventToVEvent(event));
+            calendarManager.getCalendar().add(reservationToVEvent(event));
             calendarManager.saveCalendar();
         }
     }
 
-    private VEvent eventToVEvent(Event event) {
-        LocalDateTime startDateTime = LocalDateTime.of(event.date(), event.slot().start());
-        LocalDateTime endDateTime = LocalDateTime.of(event.date(), event.slot().end());
+    private VEvent reservationToVEvent(Reservation reservation) {
+        LocalDateTime startDateTime = LocalDateTime.of(reservation.date(), reservation.slot().start());
+        LocalDateTime endDateTime = LocalDateTime.of(reservation.date(), reservation.slot().end());
         VEvent vEvent = new VEvent();
-        vEvent.add(createUid(event, vEvent));
+        vEvent.add(createUid(reservation, vEvent));
         vEvent.add(createDtStart(startDateTime));
         vEvent.add(createDtEnd(endDateTime));
-        vEvent.add(createDescription(event.description()));
-        vEvent.add(createLocation(event.idRoom()));
-        vEvent.add(createOrganizer(event));
+        vEvent.add(createDescription(reservation.description()));
+        vEvent.add(createLocation(reservation.idRoom()));
+        vEvent.add(createOrganizer(reservation));
         return vEvent;
     }
 
-    private Uid createUid(Event event, VEvent vEvent) {
+    private Uid createUid(Reservation event, VEvent vEvent) {
         String dtstamp = vEvent.getProperty(Property.DTSTAMP)
                 .map(Property::getValue)
                 .orElse("default_dtstamp");
@@ -129,14 +133,16 @@ public class EventManager {
         return new Location(location);
     }
 
-    private Organizer createOrganizer(Event event) {
-        String email = "MAILTO:" + event.email();
+    private Organizer createOrganizer(Reservation reservation) {
+        List<User> users = userAndRoomDao.getAll();
+        User user = userAndRoomDao.getById(reservation.matricule());
+        String email = "MAILTO:" + user.email();
         Organizer organizer = new Organizer(email);
-        organizer.add(new Cn(event.name()));
+        organizer.add(new Cn(user.name()));
         return organizer;
     }
 
-    private Event vEventToEvent(VEvent vEvent) {
+    private Reservation vEventToReservation(VEvent vEvent) {
         String matricule = extractMatricule(vEvent);
         String idRoom = vEvent.getProperty("location").get().getValue();
         LocalDate date = calendarManager.dateFormatter(vEvent.getProperty("DTSTART").get().getValue());
@@ -145,7 +151,7 @@ public class EventManager {
         String email = vEvent.getProperty("organizer").get().getValue();
         String name = vEvent.getProperty("organizer").get().getParameter("CN").get().getValue();
 
-        return new Event(idRoom, email, name, matricule, date, slot, description);
+        return new Reservation(idRoom, matricule, date, slot, description, 0);
     }
 
     private String extractMatricule(VEvent vEvent) {

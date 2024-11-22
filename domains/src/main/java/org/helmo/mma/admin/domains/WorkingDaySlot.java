@@ -1,5 +1,5 @@
 package org.helmo.mma.admin.domains;
-import org.helmo.mma.admin.domains.services.IWorkingDaySlot;
+import org.helmo.mma.admin.domains.ports.IWorkingDaySlot;
 
 import java.time.LocalTime;
 import java.util.ArrayList;

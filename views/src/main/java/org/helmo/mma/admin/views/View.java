@@ -5,7 +5,7 @@ import java.io.IOException;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.Scanner;
+import java.util.*;
 import java.util.regex.Pattern;
 
 /**
@@ -163,5 +163,24 @@ public class View implements IView {
     public Duration promptDuration(Scanner sc) throws IOException {
         int hours = consoleValidInt(sc, "Encoder la durée (en heures) : ");
         return Duration.ofHours(hours);
+    }
+
+    @Override
+    public Set<Integer> selectServices(Scanner sc) {
+        Set<Integer> selectedServices = new HashSet<>();
+        System.out.println("Selectionnez les services à ajouter (encoder le numero ou 0 pour ne rien selectioner) : ");
+        int service;
+        do {
+            service = consoleValidInt(sc, "Encoder le numero du service suivant : ");
+            if (service != 0) {
+                selectedServices.add(service);
+            }
+        } while (service != 0);
+        return selectedServices;
+    }
+
+    @Override
+    public void displayServices(StringBuilder services) {
+        System.out.println(services);
     }
 }

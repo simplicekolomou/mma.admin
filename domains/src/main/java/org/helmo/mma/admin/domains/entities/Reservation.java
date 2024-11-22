@@ -1,4 +1,6 @@
-package org.helmo.mma.admin.domains;
+package org.helmo.mma.admin.domains.entities;
+
+import org.helmo.mma.admin.domains.Slot;
 
 import java.time.LocalDate;
 
@@ -10,7 +12,6 @@ import java.time.LocalDate;
  * @param slot : reservation's
  * @param description : reservation's description
  * @param nbPersonne : number of participants of reservation
- * @param idService : service's id
  */
-public record Reservation(String idRoom, String matricule, LocalDate date, Slot slot, String description, int nbPersonne, int idService) {
+public record Reservation(String idRoom, String matricule, LocalDate date, Slot slot, String description, int nbPersonne) {
 }

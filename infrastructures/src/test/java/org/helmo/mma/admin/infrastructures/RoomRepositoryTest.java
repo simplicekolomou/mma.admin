@@ -61,7 +61,7 @@ class RoomRepositoryTest {
 
     @Test
     void shoul_load_room_from_valid_csvFile(){
-        rooms = repository.load();
+        rooms = repository.getAll();
         assertNotNull(rooms);
         assertEquals(4, rooms.size());
         assertEquals("LC2", rooms.get(1).idRoom());
