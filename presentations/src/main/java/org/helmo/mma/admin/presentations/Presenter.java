@@ -75,11 +75,11 @@ public class Presenter {
     }
 
     private void requestManagerCase3(Scanner sc) {
-        Reservation event = findReservation(sc);
-        if(event != null){
-            ReservationDatas reservationDatas = services.eventMapper().ReservationToReservationDto(event);
-            StringBuilder formattedEvent = formatter.formatEvent(reservationDatas);
-            view.displayEvent(formattedEvent);
+        ReservationAndServiceDatas reservation = findReservation(sc);
+        if(reservation != null){
+            ReservationDatas reservationDatas = services.reservationMapper().reservationToReservationDto(reservation);
+            StringBuilder formattedReservation = formatter.formatReservation(reservationDatas);
+            view.displayEvent(formattedReservation);
         }else {
             LOGGER.info("Aucune correspondance trouvée!");
         }
@@ -99,7 +99,6 @@ public class Presenter {
             int nbrePerson = view.consoleValidInt(sc, "Encoder le nombre de personnes : ");
             view.displayServices(formatter.formatedService(services.proposalServices().getAllServices()));
             Set<Integer> selectedServices = view.selectServices(sc);
-            selectedServices.forEach(service -> System.out.println("Service ID: " + service));
             Reservation reservation = new Reservation(idRoom, matricule, LocalDate.parse(date),
                     new Slot(startTime, endTime), description, nbrePerson);
             processReservation(reservation, date, selectedServices);
@@ -153,7 +152,7 @@ public class Presenter {
      * This method is used to search for a reservation.
      * @return : it returns the reservation if found, displays: no match found otherwise.
      */
-    public Reservation findReservation(Scanner sc) {
+    public ReservationAndServiceDatas findReservation(Scanner sc) {
         try {
             LocalDate date = view.encodeDate(sc);
             sc.nextLine();

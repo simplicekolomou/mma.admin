@@ -8,14 +8,9 @@ import org.helmo.mma.admin.domains.entities.Room;
 import org.helmo.mma.admin.domains.entities.User;
 import org.helmo.mma.admin.domains.ports.*;
 import org.helmo.mma.admin.domains.services.ReservationService;
-import org.helmo.mma.admin.infrastructures.bdstorage.daos.RoomDaoImp;
-import org.helmo.mma.admin.infrastructures.bdstorage.daos.ServiceDaoImp;
 import org.helmo.mma.admin.infrastructures.bdstorage.factories.StorageFacotry;
 import org.helmo.mma.admin.infrastructures.exceptions.InvalidPathException;
-import org.helmo.mma.admin.infrastructures.filestorage.CalendarRepository;
-import org.helmo.mma.admin.infrastructures.filestorage.RoomRepository;
-import org.helmo.mma.admin.infrastructures.filestorage.ServiceRepository;
-import org.helmo.mma.admin.infrastructures.filestorage.UsersRepository;
+import org.helmo.mma.admin.infrastructures.filestorage.*;
 import org.helmo.mma.admin.infrastructures.mapper.ReservationMapper;
 import org.helmo.mma.admin.presentations.IPresenterServices;
 import org.helmo.mma.admin.presentations.Presenter;
@@ -73,9 +68,11 @@ public class ApplicationLauncher {
         try {
             UserAndRoomDao<Room> roomsRepo = new RoomRepository(String.valueOf(Paths.get(directoryPath, "rooms.csv")));
             String userFilePath = String.valueOf(Paths.get(directoryPath, "users.csv"));
+            String serviceFilePath = String.valueOf(Paths.get(directoryPath, "services.csv"));
             UserAndRoomDao<User> userRepo = new UsersRepository(userFilePath);
-            ServiceDao serviceDao = new ServiceRepository(Paths.get(directoryPath, "services.csv").toString());
-            ICalendarRepository calendarRepo = new CalendarRepository(calendarFilePath, userFilePath);
+            ServiceDao serviceDao = new ServiceRepository(serviceFilePath);
+            UserAndRoomDao<User> userAndRoomDao = new UsersRepository(userFilePath);
+            ICalendarRepository calendarRepo = new CalendarRepository(calendarFilePath, userAndRoomDao);
             initializeApplication(roomsRepo, userRepo, calendarRepo, serviceDao);
         } catch (InvalidPathException e) {
             LOGGER.error("Erreur lors de l'initialisation de l'application: " + e.getMessage());
@@ -83,13 +80,16 @@ public class ApplicationLauncher {
     }
 
     private void initializeFromDatabase(String url, String user, String pass) throws InvalidPathException {
-        IStorageFactory factory = new StorageFacotry(url, user, pass);
-        ISQLStorage storage = factory.createSQLStorage();
-        UserAndRoomDao<Room> roomsDao = storage.getRoomDao();
-        UserAndRoomDao<User> usersDao = storage.getUserDao();
-        ICalendarRepository calendarRepo = new ReservationService(factory);
-        ServiceDao serviceDao = storage.getServiceDao();
-        initializeApplication(roomsDao, usersDao, calendarRepo, serviceDao);
+        try(IStorageFactory factory = new StorageFacotry(url, user, pass)){
+            ISQLStorage storage = factory.createSQLStorage();
+            UserAndRoomDao<Room> roomsDao = storage.getRoomDao();
+            UserAndRoomDao<User> usersDao = storage.getUserDao();
+            ICalendarRepository calendarRepo = new ReservationService(factory);
+            ServiceDao serviceDao = storage.getServiceDao();
+            initializeApplication(roomsDao, usersDao, calendarRepo, serviceDao);
+        }catch (IOException e){
+            LOGGER.info(e.getMessage());
+        }
     }
 
     private void initializeApplication(UserAndRoomDao<Room> roomsRepo, UserAndRoomDao<User> userRepo, ICalendarRepository calendarRepo, ServiceDao serviceDao) throws InvalidPathException {
@@ -97,11 +97,10 @@ public class ApplicationLauncher {
         IMyCalendar calendar = new MyCalendar(workingDaySlots, calendarRepo);
         PresenterFormatter formatter = new PresenterFormatter(calendar, roomsRepo);
         IReservationDto mapper = new ReservationMapper(userRepo, roomsRepo);
-        ReservationRequest request = new ReservationRequest(calendar, roomsRepo, userRepo, calendarRepo, mapper);
+        ReservationValidator request = new ReservationValidator(calendar, roomsRepo, userRepo, calendarRepo, mapper);
         ProposalGenerator proposalGenerator = new ProposalGenerator(calendar, workingDaySlots, roomsRepo);
         View view = new View();
-        IReservationDto eventMapper = new ReservationMapper(userRepo, roomsRepo);
-        IPresenterServices services = new PresenterServices(calendar, request, eventMapper, proposalGenerator, serviceDao);
+        IPresenterServices services = new PresenterServices(calendar, request, mapper, proposalGenerator, serviceDao);
         Presenter presenter = new Presenter(formatter, view, services);
         presenter.display();
         presenter.menu();

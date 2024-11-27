@@ -2,18 +2,30 @@ package org.helmo.mma.admin.infrastructures.bdstorage.daos;
 
 import org.helmo.mma.admin.domains.entities.Room;
 import org.helmo.mma.admin.domains.ports.UserAndRoomDao;
-import org.helmo.mma.admin.infrastructures.filestorage.CsvRepository;
 
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * This class is an implementation of the UserAndRoomDao interface
+ * It is used to interact with the database and get the rooms
+ */
 public class RoomDaoImp implements UserAndRoomDao<Room> {
     private final Connection connection;
+
+    /**
+     * Constructor
+     * @param connection the connection to the database
+     */
     public RoomDaoImp(Connection connection) {
         this.connection = connection;
     }
 
+    /**
+     * Get all the rooms from the database
+     * @return a list of rooms
+     */
     @Override
     public List<Room> getAll() {
         List<Room> rooms = new ArrayList<>();
@@ -29,6 +41,11 @@ public class RoomDaoImp implements UserAndRoomDao<Room> {
         return rooms;
     }
 
+    /**
+     * Get a room by its id
+     * @param idRoom the id of the room
+     * @return the room if it exists, null otherwise
+     */
     @Override
     public Room getById(String idRoom) {
         String query = "SELECT * FROM rooms WHERE id_room = ?";

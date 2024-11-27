@@ -1,71 +1,99 @@
 package org.helmo.mma.admin.infrastructures.bdstorage.daos;
 
+import org.helmo.mma.admin.domains.entities.Room;
+import org.helmo.mma.admin.domains.ports.UserAndRoomDao;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class RoomDaoImpTest {
     private Connection connection;
-    private RoomDaoImp roomDaoImp;
-    private String url = "jdbc:mysql://192.168.132.200:13306/Q220224";
-    private String user = "Q220224";
-    private String password = "0224";
+    private UserAndRoomDao<Room> roomDao;
     @BeforeEach
     void setUp() throws SQLException {
-        connection = DriverManager.getConnection(url, user, password);
-        roomDaoImp = new RoomDaoImp(connection);
+        String dbPath = Paths.get("src/test/resources/dbtest").toAbsolutePath().toString();
+        String url = "jdbc:derby:" + dbPath + ";create=true";
+        connection = DriverManager.getConnection(url);
+
+        // Read the SQL file
+        String schemaPath = Paths.get("src/test/resources/schema.sql").toAbsolutePath().toString();
+
+        String sql = "CREATE TABLE rooms (id_room VARCHAR(3) PRIMARY KEY, name VARCHAR(100), capacity INT)";
+        try(Statement statement = connection.createStatement()){
+            statement.execute(sql);
+        }catch (SQLException e){
+            e.printStackTrace();
+        }
+
+        try(Statement statement = connection.createStatement()) {
+            statement.execute("INSERT INTO rooms (id_room, name, capacity) VALUES ('LC1', 'Learning center 1', 10)");
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        roomDao = new RoomDaoImp(connection);
     }
 
+    @Test
+    void should_throw_sqlException_when_query_fails() {
+        assertThrows(SQLException.class, () -> {
+            try (Statement stmt = connection.createStatement()) {
+                stmt.execute("DROP TABLE IF EXISTS rooms");
+            }
+            roomDao.getById("LC1");
+        });
+    }
     @AfterEach
     void tearDown() throws SQLException {
-        try{
-            if(connection != null && !connection.isClosed()){
+        try (Statement stmt = connection.createStatement()) {
+            stmt.execute("DROP TABLE rooms");
+        } finally {
+            if (connection != null && !connection.isClosed()) {
                 connection.close();
             }
-        }catch (SQLException e) {
-            e.printStackTrace();
         }
     }
 
     @Test
-    void should_initialize_connection() {
-        assertNotNull(connection);
-    }
-
-    @Test
     void should_initialize_roomDaoImp() {
-        assertNotNull(roomDaoImp);
+        assertNotNull(roomDao);
     }
 
     @Test
     void should_return_all_rooms() {
-        assertNotNull(roomDaoImp.getAll());
+        List<Room> rooms = roomDao.getAll();
+        assertNotNull(rooms);
+        assertEquals(1, rooms.size());
     }
 
     @Test
     void should_return_room_by_id() {
-        assertNotNull(roomDaoImp.getById("LC1"));
+        Room room = roomDao.getById("LC1");
+        assertNotNull(room);
+        assertEquals("LC1", room.idRoom());
     }
 
     @Test
     void should_return_null_when_room_not_found() {
-        assertNull(roomDaoImp.getById("100"));
+        Room room = roomDao.getById("LC2");
+        assertNull(room);
     }
 
     @Test
     void should_return_null_when_room_id_is_null() {
-        assertNull(roomDaoImp.getById(null));
+        assertNull(roomDao.getById(null));
     }
 
     @Test
     void should_return_null_when_room_id_is_empty() {
-        assertNull(roomDaoImp.getById(""));
+        assertNull(roomDao.getById(""));
     }
-
 }

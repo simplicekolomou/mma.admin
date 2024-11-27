@@ -1,7 +1,7 @@
 package org.helmo.architecture;
 
 import com.tngtech.archunit.core.importer.ClassFileImporter;
-import org.helmo.mma.admin.app.Program2;
+import org.helmo.mma.admin.app.Program;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -14,7 +14,7 @@ public class ArchTest {
 
     @BeforeAll
     static void setup() {
-        String packageNameApp = Program2.class.getPackageName();
+        String packageNameApp = Program.class.getPackageName();
         globalPackageName = packageNameApp.substring(0, packageNameApp.length()-4);
     }
 

@@ -10,12 +10,25 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * This class is an implementation of the UserAndRoomDao interface
+ * It is used to interact with the database and get the users
+ */
 public class UserDaoImp implements UserAndRoomDao<User> {
     private final Connection connection;
+
+    /**
+     * Constructor
+     * @param connection the connection to the database
+     */
     public UserDaoImp(Connection connection) {
         this.connection = connection;
     }
 
+    /**
+     * Get all users
+     * @return a list of all users
+     */
     @Override
     public List<User> getAll() {
         List<User> users = new ArrayList<>();
@@ -24,7 +37,7 @@ public class UserDaoImp implements UserAndRoomDao<User> {
             ResultSet rs = statement.executeQuery();
             while (rs.next()) {
                 String name = rs.getString("first_name")+" "+rs.getString("last_name");
-                users.add(new User(rs.getString("matricule"), name, rs.getString("email")));
+                users.add(new User(name, rs.getString("matricule"), rs.getString("email")));
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -32,6 +45,11 @@ public class UserDaoImp implements UserAndRoomDao<User> {
         return users;
     }
 
+    /**
+     * Get a user by his matricule
+     * @param matricule the matricule of the user
+     * @return the user if he exists, null otherwise
+     */
     @Override
     public User getById(String matricule) {
         String query = "SELECT * FROM members WHERE matricule = ?";
@@ -40,7 +58,7 @@ public class UserDaoImp implements UserAndRoomDao<User> {
             try(ResultSet rs = statement.executeQuery()) {
                 if (rs.next()) {
                     String name = rs.getString("first_name")+" "+rs.getString("last_name");
-                    return new User(rs.getString("matricule"), name, rs.getString("email"));
+                    return new User(name, rs.getString("matricule"), rs.getString("email"));
                 }
             }
         } catch (SQLException e) {

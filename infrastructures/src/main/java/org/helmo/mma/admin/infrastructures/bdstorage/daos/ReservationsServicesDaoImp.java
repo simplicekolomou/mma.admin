@@ -2,43 +2,70 @@ package org.helmo.mma.admin.infrastructures.bdstorage.daos;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.helmo.mma.admin.domains.entities.ReservationService;
 import org.helmo.mma.admin.domains.ports.ReservationServicesDao;
-import org.helmo.mma.admin.domains.services.ReservationAndService;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
+/**
+ * This class manages the reservations services in the database.
+ */
 public class ReservationsServicesDaoImp implements ReservationServicesDao {
     private static final Logger LOGGER = LogManager.getLogger();
     private final Connection connection;
 
+    /**
+     * Constructor
+     * @param connection : the connection
+     */
     public ReservationsServicesDaoImp(Connection connection) {
         this.connection = connection;
     }
 
-    public void createReservationService(Map<Integer, Integer> services) {
+    /**
+     * This method creates a reservation service.
+     * @param services : the services
+     * @throws SQLException : the sql exception
+     */
+    @Override
+    public void createReservationService(Map<Integer, List<Integer>> services) throws SQLException {
         String query = "INSERT INTO reservations_services (id_reservation, id_service) VALUES (?, ?)";
         try (PreparedStatement statement = connection.prepareStatement(query)) {
-            for (Map.Entry<Integer, Integer> entry : services.entrySet()) {
-                statement.setInt(1, entry.getKey());
-                statement.setInt(2, entry.getValue());
-                statement.addBatch();
+            for (Map.Entry<Integer, List<Integer>> entry : services.entrySet()) {
+                for (Integer serviceId : entry.getValue()) {
+                    statement.setInt(1, entry.getKey());
+                    statement.setInt(2, serviceId);
+                    statement.addBatch();
+                }
             }
             statement.executeBatch();
-        } catch (SQLException e) {
-            LOGGER.error("Impossible de se connecter à la base de données." + e.getMessage());
         }
     }
 
+   /**
+     * This method gets the reservation services.
+     * @return the reservation services
+     * @throws SQLException : the sql exception
+     */
     @Override
-    public ReservationAndService getReservationService(int idReservation, int idService) {
-        return null;
+    public List<ReservationService> getReservationService() throws SQLException {
+        String query = "SELECT * FROM reservations_services";
+        List<ReservationService> reservationServices = new ArrayList<>();
+        try(PreparedStatement statement = connection.prepareStatement(query)) {
+            try(ResultSet resultSet = statement.executeQuery()){
+                while (resultSet.next()) {
+                    reservationServices.add(new ReservationService(
+                            resultSet.getInt("id_reservation"),
+                            resultSet.getInt("id_service")));
+                }
+            }
+        }
+        return reservationServices;
     }
-
-    /*@Override
-    public List<ReservationAndService> getAllReservationServices() {
-        return new ArrayList<>();
-    }*/
 }

@@ -15,6 +15,7 @@ public class StorageFacotry implements IStorageFactory {
     private final String url;
     private final String user;
     private final String password;
+    private Connection connection;
 
     public StorageFacotry(String url, String user, String password) {
         this.url = url;
@@ -23,12 +24,25 @@ public class StorageFacotry implements IStorageFactory {
     }
     @Override
     public ISQLStorage createSQLStorage() {
-        try{
-            Connection connection = DriverManager.getConnection(url, user, password);
+        try {
+            connection = DriverManager.getConnection(url, user, password);
             return new SQLStorage(connection);
-        }catch (SQLException e){
-            LOGGER.error(e.getMessage());
-            throw new RuntimeException("Imposible de créer le storage ", e);
+        } catch (SQLException e) {
+            LOGGER.error("Erreur lors de la création de la connexion à la base de données: " + e.getMessage());
+            return null;
         }
+    }
+
+    @Override
+    public void close(){
+        try {
+            connection.close();
+        } catch (SQLException e) {
+            LOGGER.error("Erreur lors de la fermeture de la connexion à la base de données: " + e.getMessage());
+        }
+    }
+
+    public Connection getConnextion() {
+        return connection;
     }
 }

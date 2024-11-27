@@ -3,6 +3,8 @@ package org.helmo.mma.admin.domains.ports;
 import org.helmo.mma.admin.domains.entities.Room;
 import org.helmo.mma.admin.domains.entities.User;
 
+import java.io.Closeable;
+
 public interface ISQLStorage {
     ReservationDao getReservationDao();
     void beginTransaction();
@@ -12,5 +14,4 @@ public interface ISQLStorage {
     UserAndRoomDao<Room> getRoomDao();
     ServiceDao getServiceDao();
     ReservationServicesDao getReservationServicesDao();
-    void closeConnection();
 }

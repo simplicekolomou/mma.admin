@@ -28,23 +28,33 @@ public class View implements IView {
     public int menu(Scanner sc) {
         int choice;
         do {
-            System.out.println("1. Disponibilité pour une autre date");
-            System.out.println("2. Encoder une reservation");
-            System.out.println("3. Consulter une reservation");
-            System.out.println("4. Chercher une disponible");
-            System.out.println("5. Quitter");
-            System.out.print("Votre choix : ");
-            while (!sc.hasNextInt()) {
-                System.out.println("Entrée invalide! Veuillez choisir entre 1 et 5.");
-                sc.next(); // Clear the invalid input
-                System.out.print("Votre choix : ");
-            }
-            choice = sc.nextInt();
-            sc.nextLine();
-            if (choice < 1 || choice > 5) {
-                System.out.println("Entrée invalide! Veuillez choisir entre 1 et 5.");
-            }
+            displayMenuOptions();
+            choice = getUserChoice(sc);
         } while (choice < 1 || choice > 5);
+        return choice;
+    }
+
+    private void displayMenuOptions() {
+        System.out.println("1. Disponibilité pour une autre date");
+        System.out.println("2. Encoder une reservation");
+        System.out.println("3. Consulter une reservation");
+        System.out.println("4. Chercher une disponible");
+        System.out.println("5. Quitter");
+        System.out.print("Votre choix : ");
+    }
+
+    private int getUserChoice(Scanner sc) {
+        int choice;
+        while (!sc.hasNextInt()) {
+            System.out.println("Entrée invalide! Veuillez choisir entre 1 et 5.");
+            sc.next(); // Clear the invalid input
+            System.out.print("Votre choix : ");
+        }
+        choice = sc.nextInt();
+        sc.nextLine();
+        if (choice < 1 || choice > 5) {
+            System.out.println("Entrée invalide! Veuillez choisir entre 1 et 5.");
+        }
         return choice;
     }
 
@@ -79,7 +89,7 @@ public class View implements IView {
     }
 
     /**
-     * This method is used to get int input from the user
+     * This method is used to get valid int input from the user
      * @param sc : the scanner
      * @param promptMessage : the message to be displayed
      * @return : returns a valid integer
@@ -101,7 +111,7 @@ public class View implements IView {
     }
 
     /**
-     * This method is used to validate an integer
+     * This method is used to valid an integer
      * @param input : the input to be validated
      * @return : returns true if the input is a valid integer
      */
@@ -127,6 +137,12 @@ public class View implements IView {
         return LocalDate.parse(date);
     }
 
+    /**
+     * This method is used to encode an valid a time
+     * @param sc : the scanner
+     * @param promptMessage : the message to be displayed
+     * @return : returns the time entered
+     */
     @Override
     public LocalTime consoleValidTime(Scanner sc, String promptMessage) {
         String timeInput = consoleInput(sc, promptMessage);
@@ -165,20 +181,27 @@ public class View implements IView {
         return Duration.ofHours(hours);
     }
 
+    /**
+     * This method is used to encode the services
+     * @param sc : the scanner
+     * @return : returns the services selected
+     */
     @Override
     public Set<Integer> selectServices(Scanner sc) {
         Set<Integer> selectedServices = new HashSet<>();
-        System.out.println("Selectionnez les services à ajouter (encoder le numero ou 0 pour ne rien selectioner) : ");
-        int service;
-        do {
+        System.out.println("Selectionnez les services a ajouter (le numero ou 0 pour 0 service) : ");
+        int service = consoleValidInt(sc, "Encoder le numero du service : ");
+        while(service != 0) {
+            selectedServices.add(service);
             service = consoleValidInt(sc, "Encoder le numero du service suivant : ");
-            if (service != 0) {
-                selectedServices.add(service);
-            }
-        } while (service != 0);
+        }
         return selectedServices;
     }
 
+    /**
+     * This method is used to display the services
+     * @param services : the services to be displayed
+     */
     @Override
     public void displayServices(StringBuilder services) {
         System.out.println(services);

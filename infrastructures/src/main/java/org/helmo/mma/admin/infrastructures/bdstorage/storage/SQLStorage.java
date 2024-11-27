@@ -8,6 +8,7 @@ import org.helmo.mma.admin.domains.ports.*;
 import org.helmo.mma.admin.infrastructures.bdstorage.daos.*;
 
 import java.sql.Connection;
+import java.sql.SQLException;
 
 public class SQLStorage implements ISQLStorage {
     private static final Logger LOGGER = LogManager.getLogger();
@@ -56,8 +57,9 @@ public class SQLStorage implements ISQLStorage {
     public void beginTransaction() {
         try {
             connection.setAutoCommit(false);
-        } catch (Exception e) {
+        } catch (SQLException e) {
             LOGGER.info(e.getMessage());
+            throw new RuntimeException(e);
         }
     }
 
@@ -66,8 +68,9 @@ public class SQLStorage implements ISQLStorage {
         try {
             connection.commit();
             connection.setAutoCommit(true);
-        } catch (Exception e) {
+        } catch (SQLException e) {
             LOGGER.info(e.getMessage());
+            throw new RuntimeException(e);
         }
     }
 
@@ -76,17 +79,9 @@ public class SQLStorage implements ISQLStorage {
         try {
             connection.rollback();
             connection.setAutoCommit(true);
-        } catch (Exception e) {
+        } catch (SQLException e) {
             LOGGER.info(e.getMessage());
-        }
-    }
-
-    @Override
-    public void closeConnection() {
-        try {
-            connection.close();
-        } catch (Exception e) {
-            LOGGER.info(e.getMessage());
+            throw new RuntimeException(e);
         }
     }
 }

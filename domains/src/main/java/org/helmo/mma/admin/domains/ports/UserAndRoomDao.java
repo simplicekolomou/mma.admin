@@ -1,5 +1,6 @@
 package org.helmo.mma.admin.domains.ports;
 
+import java.sql.SQLException;
 import java.util.List;
 
 /**

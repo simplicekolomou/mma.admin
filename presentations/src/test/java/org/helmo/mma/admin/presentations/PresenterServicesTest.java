@@ -1,9 +1,10 @@
 package org.helmo.mma.admin.presentations;
 
 import org.helmo.mma.admin.domains.ProposalGenerator;
-import org.helmo.mma.admin.domains.ReservationRequest;
+import org.helmo.mma.admin.domains.ReservationValidator;
 import org.helmo.mma.admin.domains.ports.IReservationDto;
 import org.helmo.mma.admin.domains.ports.IMyCalendar;
+import org.helmo.mma.admin.domains.ports.ServiceDao;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
@@ -16,19 +17,22 @@ class PresenterServicesTest {
     @Mock
     IMyCalendar calendar;
     @Mock
-    ReservationRequest request;
+    ReservationValidator request;
     @Mock
-    IReservationDto eventMapper;
+    IReservationDto reservationDto;
     @Mock
     ProposalGenerator proposalGenerator;
+    @Mock
+    private ServiceDao serviceDao;
 
     @BeforeEach
     void setUp() {
         calendar = mock(IMyCalendar.class);
-        request = mock(ReservationRequest.class);
-        eventMapper = mock(IReservationDto.class);
+        request = mock(ReservationValidator.class);
+        reservationDto = mock(IReservationDto.class);
         proposalGenerator = mock(ProposalGenerator.class);
-        services = new PresenterServices(calendar, request, eventMapper, proposalGenerator);
+        serviceDao = mock(ServiceDao.class);
+        services = new PresenterServices(calendar, request, reservationDto, proposalGenerator, serviceDao);
     }
 
     @Test
@@ -48,7 +52,7 @@ class PresenterServicesTest {
 
     @Test
     void should_return_a_PresenterServices_instance_with_eventMapper() {
-        assertNotNull(services.eventMapper());
+        assertNotNull(services.reservationMapper());
     }
 
     @Test

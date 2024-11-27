@@ -1,8 +1,11 @@
 package org.helmo.mma.admin.presentations;
 
 import org.helmo.mma.admin.domains.Proposal;
+import org.helmo.mma.admin.domains.ReservationDatas;
+import org.helmo.mma.admin.domains.ServiceDatas;
 import org.helmo.mma.admin.domains.Slot;
 import org.helmo.mma.admin.domains.entities.Room;
+import org.helmo.mma.admin.domains.entities.Service;
 import org.helmo.mma.admin.domains.ports.IMyCalendar;
 import org.helmo.mma.admin.domains.ports.UserAndRoomDao;
 import org.junit.jupiter.api.BeforeEach;
@@ -78,4 +81,34 @@ class PresenterFormatterTest {
 
         assertEquals(LocalDate.of(2024, 10, 30), result);
     }
+
+    @Test
+    void should_return_formatted_services() {
+        List<Service> services = List.of(
+                new Service(1, "Service 1"),
+                new Service(2, "Service 2")
+        );
+
+        StringBuilder result = presenterFormatter.formatedService(services);
+
+        assertTrue(result.toString().contains("| 1  | Service 1"));
+        assertTrue(result.toString().contains("| 2  | Service 2"));
+    }
+
+    @Test
+    void should_return_formatted_reservation_when_exists() {
+        Room room = new Room("R01", "Room 1", 20);
+        when(roomsMock.getById("R01")).thenReturn(room);
+        Slot slot = new Slot(LocalTime.of(10, 0), LocalTime.of(11, 0));
+        List<ServiceDatas> services = List.of(new ServiceDatas("Service 1"), new ServiceDatas("Service 2"));
+        ReservationDatas reservationDatas = new ReservationDatas("Room 1", 20, "Jhon", "A123456","example@gmain.com", "Meeting", LocalDate.of(2024, 11, 3), slot, services);
+
+        StringBuilder result = presenterFormatter.formatReservation(reservationDatas);
+
+        assertTrue(result.toString().contains("Salle : Room 1 (Capacity : 20)"));
+        assertTrue(result.toString().contains("Date : 2024-11-03 de 10:00 à 11:00"));
+        assertTrue(result.toString().contains("Description : Meeting"));
+        assertTrue(result.toString().contains("Services : Service 1, Service 2"));
+    }
+
 }

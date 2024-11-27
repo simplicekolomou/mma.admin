@@ -4,6 +4,7 @@ import net.fortuna.ical4j.model.Property;
 import net.fortuna.ical4j.model.component.VEvent;
 import net.fortuna.ical4j.model.parameter.Cn;
 import net.fortuna.ical4j.model.property.*;
+import org.helmo.mma.admin.domains.ReservationAndServiceDatas;
 import org.helmo.mma.admin.domains.Slot;
 import org.helmo.mma.admin.domains.entities.Reservation;
 import org.helmo.mma.admin.domains.entities.User;
@@ -16,6 +17,7 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /**
  * This class is responsible for managing the events.
@@ -23,15 +25,14 @@ import java.util.List;
 public class ReservationManager {
     private final CalendarManager calendarManager;
     private final UserAndRoomDao<User> userAndRoomDao;
-
     /**
      * Constructor of the class EventManager.
      * @param calendarFile the path of the file.
      * @throws InvalidPathException if the path is invalid.
      */
-    public ReservationManager(String calendarFile, String userFile) throws InvalidPathException {
+    public ReservationManager(String calendarFile, UserAndRoomDao<User> userAndRoomDao) throws InvalidPathException {
         this.calendarManager = new CalendarManager(calendarFile);
-        this.userAndRoomDao = new UsersRepository(userFile);
+        this.userAndRoomDao = userAndRoomDao;
     }
 
     /**
@@ -58,11 +59,12 @@ public class ReservationManager {
      * @param startTime the start time.
      * @return an event if it exists, otherwise null.
      */
-    public Reservation getReservation(LocalDate date, String idRoom, LocalTime startTime) {
-        List<Reservation> events = loadRoomEventForADate(idRoom, date);
-        for (Reservation event : events) {
-            if (event.slot().start().equals(startTime)) {
-                return event;
+    public ReservationAndServiceDatas getReservation(LocalDate date, String idRoom, LocalTime startTime) {
+        List<Reservation> reservations = loadRoomEventForADate(idRoom, date);
+        for (Reservation reservation : reservations) {
+            if (reservation.slot().start().equals(startTime)) {
+
+                return new ReservationAndServiceDatas(reservation, new ArrayList<>());
             }
         }
         return null;
@@ -86,13 +88,13 @@ public class ReservationManager {
     }
 
     /**
-     * This methode is used to add an event.
-     * @param event the event to add.
+     * This methode is used to add an reservation.
+     * @param reservation the reservation to add.
      */
-    public void addEvent(Reservation event) {
-        if (event != null) {
+    public void addReservation(Reservation reservation) {
+        if (reservation != null) {
             calendarManager.loadCalendar();
-            calendarManager.getCalendar().add(reservationToVEvent(event));
+            calendarManager.getCalendar().add(reservationToVEvent(reservation));
             calendarManager.saveCalendar();
         }
     }
@@ -134,7 +136,6 @@ public class ReservationManager {
     }
 
     private Organizer createOrganizer(Reservation reservation) {
-        List<User> users = userAndRoomDao.getAll();
         User user = userAndRoomDao.getById(reservation.matricule());
         String email = "MAILTO:" + user.email();
         Organizer organizer = new Organizer(email);
@@ -148,8 +149,6 @@ public class ReservationManager {
         LocalDate date = calendarManager.dateFormatter(vEvent.getProperty("DTSTART").get().getValue());
         Slot slot = extractSlot(vEvent);
         String description = vEvent.getProperty("description").get().getValue();
-        String email = vEvent.getProperty("organizer").get().getValue();
-        String name = vEvent.getProperty("organizer").get().getParameter("CN").get().getValue();
 
         return new Reservation(idRoom, matricule, date, slot, description, 0);
     }
@@ -163,5 +162,14 @@ public class ReservationManager {
         LocalDateTime startDateTime = LocalDateTime.parse(vEvent.getProperty("DTSTART").get().getValue(), formatter);
         LocalDateTime endDateTime = LocalDateTime.parse(vEvent.getProperty("DTEND").get().getValue(), formatter);
         return new Slot(startDateTime.toLocalTime(), endDateTime.toLocalTime());
+    }
+
+    /**
+     * This methode is used to add services to a reservation.
+     * @param reservation the reservation.
+     * @param selectedServices the selected services.
+     */
+    public void addServices(Reservation reservation, Set<Integer> selectedServices) {
+        // TODO
     }
 }

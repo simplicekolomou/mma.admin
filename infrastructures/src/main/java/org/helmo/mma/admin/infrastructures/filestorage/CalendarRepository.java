@@ -1,7 +1,10 @@
 package org.helmo.mma.admin.infrastructures.filestorage;
 
+import org.helmo.mma.admin.domains.ReservationAndServiceDatas;
 import org.helmo.mma.admin.domains.entities.Reservation;
+import org.helmo.mma.admin.domains.entities.User;
 import org.helmo.mma.admin.domains.ports.ICalendarRepository;
+import org.helmo.mma.admin.domains.ports.UserAndRoomDao;
 import org.helmo.mma.admin.infrastructures.exceptions.InvalidPathException;
 
 import java.time.LocalDate;
@@ -14,14 +17,16 @@ import java.util.Set;
  */
 public class CalendarRepository implements ICalendarRepository {
     private final ReservationManager reservationManager;
+    private final UserAndRoomDao<User> userAndRoomDao;
 
     /**
      * Constructor of the class CalendarRepository.
      * @param calendarFile the path of the file.
      * @throws InvalidPathException if the path is invalid.
      */
-    public CalendarRepository(String calendarFile, String userFile) throws InvalidPathException {
-        this.reservationManager = new ReservationManager(calendarFile, userFile);
+    public CalendarRepository(String calendarFile, UserAndRoomDao<User> userAndRoomDao) throws InvalidPathException {
+        this.userAndRoomDao = userAndRoomDao;
+        this.reservationManager = new ReservationManager(calendarFile, userAndRoomDao);
     }
 
     /**
@@ -39,8 +44,9 @@ public class CalendarRepository implements ICalendarRepository {
      * @param reservation the event to be added.
      */
     @Override
-    public void addReservation(Reservation reservation, Set<Integer> selectedServices) {
-        reservationManager.addEvent(reservation);
+    public void addReservationAndServices(Reservation reservation, Set<Integer> selectedServices) {
+        reservationManager.addReservation(reservation);
+        reservationManager.addServices(reservation, selectedServices);
     }
 
     /**
@@ -62,7 +68,7 @@ public class CalendarRepository implements ICalendarRepository {
      * @return : an event if it exists, otherwise null.
      */
     @Override
-    public Reservation getReservation(LocalDate date, String idRoom, LocalTime startTime) {
+    public ReservationAndServiceDatas getReservationAndServices(LocalDate date, String idRoom, LocalTime startTime) {
         return reservationManager.getReservation(date, idRoom, startTime);
     }
 }

@@ -4,6 +4,8 @@ import joptsimple.OptionException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import java.time.LocalDate;
+
 public class Program {
     private static final Logger LOGGER = LogManager.getLogger();
     public static void main(String[] args) {
@@ -19,7 +21,7 @@ public class Program {
                 LOGGER.info("argument requis dir ou db manquant ou incorrect");
             }
         } catch (OptionException e) {
-            System.err.println("Erreur lors de la validation des arguments: " + e.getMessage());
+            LOGGER.error("Erreur lors de la validation des arguments: " + e.getMessage());
         }
     }
 }

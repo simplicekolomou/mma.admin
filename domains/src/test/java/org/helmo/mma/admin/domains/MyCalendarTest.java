@@ -27,7 +27,8 @@ class MyCalendarTest {
     private LocalDate date;
     private Room room;
     private Slot slot;
-    private Reservation event;
+    private Reservation reservation;
+    private ReservationAndServiceDatas reservationAndServiceDatas;
 
     @BeforeEach
     void setUp() {
@@ -37,7 +38,8 @@ class MyCalendarTest {
         date = LocalDate.now();
         room = new Room("Room1", "Meeting Room", 10);
         slot = new Slot(LocalTime.of(9, 0), LocalTime.of(9, 30));
-        event = new Reservation(room.idRoom(), "", date, new Slot(slot.start(), slot.end()), "Meeting", 5);
+        reservation = new Reservation(room.idRoom(), "", date, new Slot(slot.start(), slot.end()), "Meeting", 5);
+        reservationAndServiceDatas = new ReservationAndServiceDatas(reservation, Collections.emptyList());
     }
 
     @Test
@@ -72,7 +74,7 @@ class MyCalendarTest {
     void should_return_false_when_events_overlaps() {
         // Simulation du comportement de loadRoomEventForADate pour retourner l'événement en question
         when(repositoryMock.loadRoomReservationForADate(room.idRoom(), date))
-                .thenReturn(Collections.singletonList(event));
+                .thenReturn(Collections.singletonList(reservation));
 
         // Simulation de generateSlots pour qu'il retourne des créneaux incluant celui du slot de test
         List<Slot> overlappingSlots = Collections.singletonList(slot);
@@ -86,18 +88,18 @@ class MyCalendarTest {
     }
 
     @Test
-    void should_return_event_when_exists() {
-        when(repositoryMock.getReservation(date, room.idRoom(), LocalTime.of(9, 0))).thenReturn(event);
+    void should_return_reservation_when_exists() {
+        when(repositoryMock.getReservationAndServices(date, room.idRoom(), LocalTime.of(9, 0))).thenReturn(reservationAndServiceDatas);
 
-        Reservation result = calendar.searchReservation(date, room.idRoom(), LocalTime.of(9, 0));
+        ReservationAndServiceDatas result = calendar.searchReservation(date, room.idRoom(), LocalTime.of(9, 0));
 
-        assertEquals(event, result);
+        assertEquals(reservationAndServiceDatas, result);
     }
     @Test
     void should_return_null_when_not_exists() {
-        when(repositoryMock.getReservation(date, room.idRoom(), LocalTime.of(9, 0))).thenReturn(null);
+        when(repositoryMock.getReservationAndServices(date, room.idRoom(), LocalTime.of(9, 0))).thenReturn(null);
 
-        Reservation result = calendar.searchReservation(date, room.idRoom(), LocalTime.of(9, 0));
+        ReservationAndServiceDatas result = calendar.searchReservation(date, room.idRoom(), LocalTime.of(9, 0));
 
         assertNull(result);
     }

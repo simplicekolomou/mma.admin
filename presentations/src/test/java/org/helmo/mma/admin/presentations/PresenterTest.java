@@ -10,6 +10,7 @@ import org.helmo.mma.admin.domains.exceptions.OccupiedException;
 import org.helmo.mma.admin.domains.exceptions.OutOfCapacityException;
 import org.helmo.mma.admin.domains.ports.IReservationDto;
 import org.helmo.mma.admin.domains.ports.IMyCalendar;
+import org.helmo.mma.admin.domains.ports.ServiceDao;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,6 +20,7 @@ import java.io.*;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.Collections;
 import java.util.List;
 import java.util.Scanner;
 
@@ -42,7 +44,10 @@ class PresenterTest {
     private IMyCalendar calendar;
     @Mock
     private IReservationDto eventMapper;
-    private ReservationRequest request;
+    private ReservationValidator request;
+    @Mock
+    private ServiceDao serviceDao;
+    private Reservation reservation;
 
     @BeforeEach
     void setUp() {
@@ -53,7 +58,10 @@ class PresenterTest {
         proposals = mock(ProposalGenerator.class);
         calendar = mock(IMyCalendar.class);
         eventMapper = mock(IReservationDto.class);
-        request = mock(ReservationRequest.class);
+        request = mock(ReservationValidator.class);
+        serviceDao = mock(ServiceDao.class);
+        reservation = new Reservation("R001", "A12345", LocalDate.now(),
+                new Slot(LocalTime.of(10, 0), LocalTime.of(11, 0)), "Réunion", 5);
     }
 
     @AfterEach
@@ -98,18 +106,20 @@ class PresenterTest {
         Scanner scanner = new Scanner(System.in);
 
         // Configurer les mocks pour retourner les valeurs attendues
-        Reservation reservation = new Reservation("R001", "A12345", LocalDate.of(2024, 11, 03), new Slot(LocalTime.of(10, 0), LocalTime.of(11, 0)), "Réunion", 5, 1);
+        Reservation reservation = new Reservation("R001", "A12345", LocalDate.of(2024, 11, 03), new Slot(LocalTime.of(10, 0), LocalTime.of(11, 0)), "Réunion", 5);
+        List<ServiceDatas> serviceDatas = Collections.emptyList();
+        ReservationAndServiceDatas reservationAndServiceDatas = new ReservationAndServiceDatas(reservation, serviceDatas);
         when(view.encodeDate(scanner)).thenReturn(LocalDate.of(2024, 11, 03));
         when(services.calendar()).thenReturn(calendar);
-        when(services.eventMapper()).thenReturn(eventMapper);
-        when(presenter.findReservation(scanner)).thenReturn(reservation);
+        when(services.reservationMapper()).thenReturn(eventMapper);
+        when(presenter.findReservation(scanner)).thenReturn(reservationAndServiceDatas);
 
         // Appeler la méthode requestManager avec le choix 3
         presenter.requestManager(scanner, 3);
-        Reservation result = presenter.findReservation(scanner);
+        ReservationAndServiceDatas result = presenter.findReservation(scanner);
 
         // Vérification
-        assertEquals(reservation, result);
+        assertEquals(reservationAndServiceDatas, result);
         verify(view).displayEvent(any());
     }
     @Test
@@ -128,9 +138,6 @@ class PresenterTest {
         // Rediriger System.in avec les données simulées
         System.setIn(new ByteArrayInputStream(simulatedInput.getBytes()));
         Scanner scanner = new Scanner(System.in);
-        // Créer un objet Reservation pour les vérifications
-        Reservation expectedReservation = new Reservation("R001", "A12345", LocalDate.now(),
-                new Slot(LocalTime.of(10, 0), LocalTime.of(11, 0)), "Réunion", 5, 1);
 
         // Configurer les mocks pour le processus de réservation
         when(view.consoleInput(scanner, "Encoder l'identifiant de la salle : ")).thenReturn("R001");
@@ -139,17 +146,18 @@ class PresenterTest {
         when(view.consoleValidTime(scanner, "Encoder l'heure de fin (HH:MM) : ")).thenReturn(LocalTime.of(11, 0));
         when(view.consoleInput(scanner, "Encoder la description de la reservation : ")).thenReturn("Réunion");
         when(view.consoleValidInt(scanner, "Encoder le nombre de personnes : ")).thenReturn(5);
-        when(view.consoleValidInt(scanner, "Encoder l'identifiant du service : ")).thenReturn(1);
-
+        when(view.selectServices(scanner)).thenReturn(Collections.emptySet());
+        when(services.proposalServices()).thenReturn(serviceDao);
+        when(serviceDao.getAllServices()).thenReturn(Collections.emptyList());
         when(services.request()).thenReturn(request);
-        when(services.request().isValidReservation(expectedReservation)).thenReturn(true);
+        when(services.request().isValidReservation(reservation)).thenReturn(true);
 
         // Appeler encodeReservation
         presenter.requestManager(scanner, 2);
 
         // Vérifier que processReservation a bien fait les appels attendus
-        verify(services.request()).isValidReservation(expectedReservation);
-        verify(services.request()).addReservation(expectedReservation);
+        verify(services.request()).isValidReservation(reservation);
+        verify(services.request()).addReservation(reservation, Collections.emptySet());
     }
 
     @Test
@@ -162,11 +170,12 @@ class PresenterTest {
                 """;
         System.setIn(new ByteArrayInputStream(simulatedInput.getBytes()));
         Scanner scanner = new Scanner(System.in);
-        Reservation event = new Reservation("R001", "A12345", LocalDate.now(), new Slot(LocalTime.of(10, 0), LocalTime.of(11, 0)), "Réunion", 5, 1);
+        Reservation reservation = new Reservation("R001", "A12345", LocalDate.now(), new Slot(LocalTime.of(10, 0), LocalTime.of(11, 0)), "Réunion", 5);
+        ReservationAndServiceDatas reservationAndServiceDatas = new ReservationAndServiceDatas(reservation, Collections.emptyList());
         when(view.encodeDate(scanner)).thenReturn(LocalDate.of(2024, 11, 03));
         when(services.calendar()).thenReturn(calendar);
-        when(services.calendar().searchReservation(any(), any(), any())).thenReturn(event);
-        when(services.eventMapper()).thenReturn(eventMapper);
+        when(services.calendar().searchReservation(any(), any(), any())).thenReturn(reservationAndServiceDatas);
+        when(services.reservationMapper()).thenReturn(eventMapper);
         presenter.requestManager(scanner, 3);
 
         verify(view).displayEvent(any());
@@ -183,8 +192,8 @@ class PresenterTest {
         Scanner scanner = new Scanner(System.in);
         when(view.encodeDate(scanner)).thenReturn(LocalDate.of(2024, 11, 03));
         when(services.calendar()).thenReturn(calendar);
-        when(services.eventMapper()).thenReturn(eventMapper);
-        Reservation result = presenter.findReservation(scanner);
+        when(services.reservationMapper()).thenReturn(eventMapper);
+        ReservationAndServiceDatas result = presenter.findReservation(scanner);
 
         assertNull(result);
     }
@@ -277,5 +286,23 @@ class PresenterTest {
 
         verify(services.proposalGenerator()).generateProposals(5, LocalDate.of(2024, 11, 3), Duration.ofHours(2));
         verify(view).displayProposals(any(StringBuilder.class));
+    }
+
+    @Test
+    void should_display_grid() {
+        // Simuler l'entrée utilisateur pour la date
+        String date = "2024-11-03";
+        presenter.setDate(date);
+
+        // Configurer les mocks pour retourner les valeurs attendues
+        StringBuilder builder = new StringBuilder("grid");
+        when(formatter.formatGrid(date)).thenReturn(builder);
+
+        // Appeler la méthode display
+        presenter.display();
+
+        // Vérifier que les méthodes attendues ont été appelées avec les bons arguments
+        verify(formatter).formatGrid(date);
+        verify(view).displayGrid(builder, date);
     }
 }

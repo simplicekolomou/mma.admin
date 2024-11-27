@@ -2,6 +2,7 @@ package org.helmo.mma.admin.presentations;
 
 import org.helmo.mma.admin.domains.Proposal;
 import org.helmo.mma.admin.domains.ReservationDatas;
+import org.helmo.mma.admin.domains.ServiceDatas;
 import org.helmo.mma.admin.domains.Slot;
 import org.helmo.mma.admin.domains.entities.Room;
 import org.helmo.mma.admin.domains.entities.Service;
@@ -139,7 +140,7 @@ public class PresenterFormatter {
      * @param reservationDatas : the reservation datas
      * @return : the formatted event
      */
-    public StringBuilder formatEvent(ReservationDatas reservationDatas){
+    public StringBuilder formatReservation(ReservationDatas reservationDatas){
         StringBuilder builder = new StringBuilder();
         String room = "Salle : " + reservationDatas.room()+" (Capacity : "+reservationDatas.capacity()+")\n";
         builder.append(room);
@@ -149,18 +150,40 @@ public class PresenterFormatter {
         builder.append(date);
         String description = "Description : "+reservationDatas.description()+"\n";
         builder.append(description);
-        String user = "Responsable : "+reservationDatas.user();
+        String user = "Responsable : "+reservationDatas.user()+"\n";
         builder.append(user);
+        formatReservationsServices(reservationDatas, builder);
         return builder;
     }
 
+    private void formatReservationsServices(ReservationDatas reservationDatas, StringBuilder builder) {
+        String services = "Services : ";
+        if(reservationDatas.services().isEmpty()){
+            services += "Aucun\n";
+        }else {
+            for(ServiceDatas data : reservationDatas.services()){
+                services += data.description() + ", ";
+            }
+            if (services.endsWith(", ")) {
+                services = services.substring(0, services.length() - 2);
+            }
+            services += "\n";
+        }
+        builder.append(services);
+    }
+
+    /**
+     * This method formats the services before displaying them in the view.
+     * @param allServices : the services list
+     * @return : the formatted services
+     */
     public StringBuilder formatedService(List<Service> allServices) {
         StringBuilder builder = new StringBuilder();
         builder.append("+----------------------------------------------+\n");
         builder.append("| Id | Description                             |\n");
         builder.append("+----------------------------------------------+\n");
         for (Service service : allServices) {
-            builder.append(String.format("| %-2d | %-40s |\n", service.idService(), service.description()));
+            builder.append(String.format("| %-2d | %s%-" + (39 - service.description().length()) + "s |\n", service.idService(), service.description(), ""));
         }
         builder.append("+----------------------------------------------+\n");
         return builder;

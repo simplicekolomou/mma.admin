@@ -13,9 +13,18 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * This class manages the services.
+ */
 public class ServiceRepository implements ServiceDao {
     private final String path;
     private static final Logger LOGGER = LogManager.getLogger();
+
+    /**
+     * Constructor
+     * @param filePath : the path of the file containing the services.
+     * @throws InvalidPathException : if the path is incorrect.
+     */
     public ServiceRepository(String filePath) throws InvalidPathException {
         if (filePath != null && !filePath.isEmpty() && !filePath.isBlank()){
             path = filePath;
@@ -25,11 +34,20 @@ public class ServiceRepository implements ServiceDao {
         }
     }
 
+    /**
+     * This method returns the service with the specified id.
+     * @param id : the id of the service to be returned.
+     * @return : the service with the specified id.
+     */
     @Override
     public Service getService(int id) {
         return getAllServices().stream().filter(service -> service.idService() == id).findFirst().orElse(null);
     }
 
+    /**
+     * This method returns the list of all services.
+     * @return : the list of all services.
+     */
     @Override
     public List<Service> getAllServices() {
         List<Service> elements = new ArrayList<>();

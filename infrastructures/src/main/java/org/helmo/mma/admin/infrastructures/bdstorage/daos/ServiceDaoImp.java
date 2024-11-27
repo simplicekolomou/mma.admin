@@ -10,12 +10,27 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * ServiceDaoImp class
+ * This class implements the ServiceDao interface
+ * It is used to interact with the database and get the services
+ */
 public class ServiceDaoImp implements ServiceDao {
     private final Connection connection;
+
+    /**
+     * Constructor
+     * @param connection the connection to the database
+     */
     public ServiceDaoImp(Connection connection) {
         this.connection = connection;
     }
 
+    /**
+     * Get a service by its id
+     * @param id the id of the service
+     * @return the service if it exists, null otherwise
+     */
     @Override
     public Service getService(int id) {
         String query = "SELECT * FROM services WHERE id = ?";
@@ -23,7 +38,7 @@ public class ServiceDaoImp implements ServiceDao {
             statement.setInt(1, id);
             try(ResultSet rs = statement.executeQuery()) {
                 if (rs.next()) {
-                    return new Service(rs.getInt("id_service"), rs.getString("description"));
+                    return new Service(rs.getInt("id"), rs.getString("description"));
                 }
             }catch (SQLException e){
                 e.printStackTrace();

@@ -19,15 +19,9 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
 
 class ReservationMapperTest {
-    private List<User> users;
-    private List<Room> rooms;
     private UserAndRoomDao<User> userRepo;
     private UserAndRoomDao<Room> roomRepo;
     private ReservationMapper mapper;
@@ -35,14 +29,13 @@ class ReservationMapperTest {
     private final Path userTemporal = Paths.get("src/test/resources/usersTemporalFile.csv");
     private final Path roomFile = Paths.get("src/test/resources/rooms.csv");
     private final Path roomtemporal = Paths.get("src/test/resources/roomsTemporalFile.csv");
+    private final Path reservationFile = Paths.get("src/test/resources/reservation_services.csv");
     @BeforeEach
     void setUp() throws IOException, InvalidPathException {
         Files.copy(userfile, userTemporal, StandardCopyOption.REPLACE_EXISTING);
         Files.copy(roomFile, roomtemporal, StandardCopyOption.REPLACE_EXISTING);
         userRepo = new UsersRepository(userTemporal.toString());
         roomRepo = new RoomRepository(roomtemporal.toString());
-        users = userRepo.getAll();
-        rooms = roomRepo.getAll();
         mapper = new ReservationMapper(userRepo, roomRepo);
     }
 
@@ -53,22 +46,14 @@ class ReservationMapperTest {
     }
 
     @Test
-    void should_convert_event_to_reservationDatas() {
-        Reservation reservation = new Reservation("LC1", "F678901", LocalDate.now(), new Slot(LocalTime.of(9, 00), LocalTime.of(10, 00)), "test reservation", 12, 1);
-
-        ReservationDatas reservationDatas = mapper.ReservationToReservationDto(reservation);
+    void should_convert_reservation_to_reservationDatas() {
+        Reservation reservation = new Reservation("LC1", "F678901", LocalDate.now(), new Slot(LocalTime.of(9, 00), LocalTime.of(10, 00)), "test reservation", 20);
+        ReservationAndServiceDatas reservationAndServiceDatas = new ReservationAndServiceDatas(reservation, null);
+        ReservationDatas reservationDatas = mapper.reservationToReservationDto(reservationAndServiceDatas);
 
         assertEquals("Learning Center 1", reservationDatas.room());
         assertEquals(20, reservationDatas.capacity());
         assertEquals(reservation.slot(), reservationDatas.slot());
         assertEquals(reservation.date(), reservationDatas.date());
     }
-
-    /*@Test
-    void should_convert_reservation_to_event() {
-        Reservation reservation = new Reservation("LC1", "F678901", LocalDate.now(), new Slot(LocalTime.of(8, 00), LocalTime.of(12, 00)), "description", 12, 1);
-        Reservation reservation1 = mapper.(reservation);
-        assertEquals(reservation1.slot(), reservation.slot());
-        assertTrue(reservation1.idRoom().equals(reservation.idRoom()));
-    }*/
 }
