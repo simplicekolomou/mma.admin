@@ -62,10 +62,10 @@ public class RoomDaoImp implements UserAndRoomDao<Room> {
                     return new Room(rs.getString("id_room"), rs.getString("name"), rs.getInt("capacity"));
                 }
             }catch (SQLException e) {
-                LOGGER.error("Erreur lors de ");
+                LOGGER.error("Erreur lors de l'exécution de la requête. ", e);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOGGER.error("Impossible de charger la salle. ", e);
         }
         return null;
     }

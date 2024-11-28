@@ -117,5 +117,4 @@ class CalendarManagerTest {
         assertNotNull(events);
         assertFalse(events.isEmpty());
     }
-
 }

@@ -1,7 +1,4 @@
 package org.helmo.mma.admin.presentations;
-
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.helmo.mma.admin.domains.*;
 import org.helmo.mma.admin.domains.entities.Reservation;
 import org.helmo.mma.admin.domains.exceptions.NotFoundRoomException;
@@ -28,7 +25,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class PresenterTest {
-    private static final Logger LOGGER = LogManager.getLogger();
     @Mock
     private PresenterFormatter formatter;
     @Mock
@@ -84,7 +80,7 @@ class PresenterTest {
         // Configurer les mocks pour retourner les valeurs attendues
         StringBuilder builder = new StringBuilder("grid");
         when(formatter.formatGrid("2024-11-03")).thenReturn(builder);
-        when(view.encodeDate(any())).thenReturn(LocalDate.of(2024, 11, 03));
+        when(view.encodeDate(any())).thenReturn(LocalDate.of(2024, 11, 3));
 
         // Initialiser le Scanner avec les entrées simulées
         Scanner scanner = new Scanner(System.in);
@@ -99,17 +95,17 @@ class PresenterTest {
     }
 
     @Test
-    public void should_find_reservation_when_option_is_3() throws IOException {
+    void should_find_reservation_when_option_is_3() {
         // Simuler les entrées utilisateur
         String simulatedInput = "2024-11-03\n10:00\nR001\n";
         System.setIn(new ByteArrayInputStream(simulatedInput.getBytes()));
         Scanner scanner = new Scanner(System.in);
 
         // Configurer les mocks pour retourner les valeurs attendues
-        Reservation reservation = new Reservation("R001", "A12345", LocalDate.of(2024, 11, 03), new Slot(LocalTime.of(10, 0), LocalTime.of(11, 0)), "Réunion", 5);
+        Reservation reservation = new Reservation("R001", "A12345", LocalDate.of(2024, 11, 3), new Slot(LocalTime.of(10, 0), LocalTime.of(11, 0)), "Réunion", 5);
         List<ServiceDatas> serviceDatas = Collections.emptyList();
         ReservationAndServiceDatas reservationAndServiceDatas = new ReservationAndServiceDatas(reservation, serviceDatas);
-        when(view.encodeDate(scanner)).thenReturn(LocalDate.of(2024, 11, 03));
+        when(view.encodeDate(scanner)).thenReturn(LocalDate.of(2024, 11, 3));
         when(services.calendar()).thenReturn(calendar);
         when(services.reservationMapper()).thenReturn(eventMapper);
         when(presenter.findReservation(scanner)).thenReturn(reservationAndServiceDatas);
@@ -123,7 +119,7 @@ class PresenterTest {
         verify(view).displayEvent(any());
     }
     @Test
-    public void should_encode_reservationd_when_option_is_2() throws OccupiedException, OutOfCapacityException, NotFoundUserException, NotFoundRoomException, IOException {
+    void should_encode_reservationd_when_option_is_2() throws OccupiedException, OutOfCapacityException, NotFoundUserException, NotFoundRoomException, IOException {
         // Simuler les entrées utilisateur pour toutes les invites de encodeReservation()
         String simulatedInput = """
         R001
@@ -161,7 +157,7 @@ class PresenterTest {
     }
 
     @Test
-    void should_call_view_displayEvent_when_event_is_found() throws IOException {
+    void should_call_view_displayEvent_when_event_is_found() {
         String simulatedInput = """
                 2024-11-03
                 10:00
@@ -172,7 +168,7 @@ class PresenterTest {
         Scanner scanner = new Scanner(System.in);
         Reservation reservation = new Reservation("R001", "A12345", LocalDate.now(), new Slot(LocalTime.of(10, 0), LocalTime.of(11, 0)), "Réunion", 5);
         ReservationAndServiceDatas reservationAndServiceDatas = new ReservationAndServiceDatas(reservation, Collections.emptyList());
-        when(view.encodeDate(scanner)).thenReturn(LocalDate.of(2024, 11, 03));
+        when(view.encodeDate(scanner)).thenReturn(LocalDate.of(2024, 11, 3));
         when(services.calendar()).thenReturn(calendar);
         when(services.calendar().searchReservation(any(), any(), any())).thenReturn(reservationAndServiceDatas);
         when(services.reservationMapper()).thenReturn(eventMapper);
@@ -181,7 +177,7 @@ class PresenterTest {
         verify(view).displayEvent(any());
     }
     @Test
-    void should_return_null_when_findReservation_throws_exception() throws IOException {
+    void should_return_null_when_findReservation_throws_exception() {
         String simulatedInput = """
                 2024-11-03
                 10:00
@@ -190,7 +186,7 @@ class PresenterTest {
                 """;
         System.setIn(new ByteArrayInputStream(simulatedInput.getBytes()));
         Scanner scanner = new Scanner(System.in);
-        when(view.encodeDate(scanner)).thenReturn(LocalDate.of(2024, 11, 03));
+        when(view.encodeDate(scanner)).thenReturn(LocalDate.of(2024, 11, 3));
         when(services.calendar()).thenReturn(calendar);
         when(services.reservationMapper()).thenReturn(eventMapper);
         ReservationAndServiceDatas result = presenter.findReservation(scanner);
@@ -214,20 +210,19 @@ class PresenterTest {
     }
 
     @Test
-    public void should_call_view_menu_when_the_option_is_invalid() {
+    void should_call_view_menu_when_the_option_is_invalid() {
         // Cas par défaut : choix invalide
         String simulatedInput = "9\n";
         System.setIn(new ByteArrayInputStream(simulatedInput.getBytes()));
         ByteArrayOutputStream outContent = new ByteArrayOutputStream();
         System.setOut(new PrintStream(outContent));
-        Scanner scanner = new Scanner(System.in);
         presenter.menu();
 
         verify(view).menu(any());
     }
 
     @Test
-    public void should_return_proposals_when_the_option_is_4() {
+    void should_return_proposals_when_the_option_is_4() {
         // Définir les valeurs de simulation
         String simulatedInput = "2024-11-03\n5\n2\n";
         System.setIn(new ByteArrayInputStream(simulatedInput.getBytes()));
@@ -242,7 +237,7 @@ class PresenterTest {
     }
 
     @Test
-    public void should_generate_proposals() throws IOException {
+    void should_generate_proposals() throws IOException {
         // Définir les valeurs de simulation
         String simulatedInput = "2024-11-03\n5\n2\n";
         System.setIn(new ByteArrayInputStream(simulatedInput.getBytes()));

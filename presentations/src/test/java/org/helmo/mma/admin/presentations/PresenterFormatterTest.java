@@ -28,7 +28,7 @@ class PresenterFormatterTest {
     @Mock
     private IMyCalendar calendarMock;
     @Mock
-    private UserAndRoomDao roomsMock;
+    private UserAndRoomDao<Room> roomsMock;
     private PresenterFormatter presenterFormatter;
     private Room room;
     @BeforeEach
@@ -110,5 +110,4 @@ class PresenterFormatterTest {
         assertTrue(result.toString().contains("Description : Meeting"));
         assertTrue(result.toString().contains("Services : Service 1, Service 2"));
     }
-
 }

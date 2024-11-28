@@ -8,7 +8,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 
-import java.io.IOException;
 import java.lang.reflect.Method;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -33,11 +32,10 @@ class ProposalGeneratorTest {
     private Room room1;
     private Room room2;
     private LocalDate requestedDate;
-    private Duration duration;
     private Slot slot1, slot2;
 
     @BeforeEach
-    void setUp() throws IOException {
+    void setUp() {
         calendarMock = mock(IMyCalendar.class);
         roomsMock = mock(UserAndRoomDao.class);
         workingDaySlotMock = mock(IWorkingDaySlot.class);
@@ -46,7 +44,6 @@ class ProposalGeneratorTest {
         room1 = new Room("LC1", "Room1", 10);
         room2 = new Room("LC2", "Room2", 5);
         requestedDate = LocalDate.of(2024, 10, 25);
-        duration = Duration.ofHours(1);
         slot1 = new Slot(LocalTime.of(8, 0), LocalTime.of(8, 30));
         slot2 = new Slot(LocalTime.of(8, 30), LocalTime.of(9, 0));
     }
@@ -66,7 +63,7 @@ class ProposalGeneratorTest {
     }
 
     @Test
-    void generateProposalsShouldReturnCorrectProposals() {
+    void should_generate_correct_proposals() {
         // Configuration des mocks pour les salles disponibles et leur capacité
         when(roomsMock.getAll()).thenReturn(Collections.singletonList(room1));
 

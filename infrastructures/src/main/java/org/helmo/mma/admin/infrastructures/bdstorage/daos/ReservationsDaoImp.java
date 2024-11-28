@@ -1,7 +1,5 @@
 package org.helmo.mma.admin.infrastructures.bdstorage.daos;
 
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.helmo.mma.admin.domains.ReservationAndServiceDatas;
 import org.helmo.mma.admin.domains.ServiceDatas;
 import org.helmo.mma.admin.domains.Slot;
@@ -20,7 +18,6 @@ import java.util.List;
  */
 public class ReservationsDaoImp implements ReservationDao {
     private final Connection connection;
-    private static final Logger LOGGER = LogManager.getLogger();
 
     /**
      * Constructor
@@ -31,7 +28,7 @@ public class ReservationsDaoImp implements ReservationDao {
     }
 
     @Override
-    public void addReservation(Reservation reservation) throws SQLException, ResourceNotAvailableException {
+    public void addReservation(Reservation reservation) throws ResourceNotAvailableException {
         String query = "INSERT INTO reservations (matricule, id_room, date_start, start_time, end_time, description, number_of_people) VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement statement = connection.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)) {
             insertReservation(reservation, statement);
@@ -161,7 +158,7 @@ public class ReservationsDaoImp implements ReservationDao {
     }
 
     @Override
-    public List<Reservation> loadRoomReservationForADate(String idRoom, LocalDate date) throws SQLException, ResourceNotAvailableException {
+    public List<Reservation> loadRoomReservationForADate(String idRoom, LocalDate date) throws ResourceNotAvailableException {
         List<Reservation> reservations = new ArrayList<>();
         String query = "SELECT * FROM reservations WHERE id_room = ? AND date_start = ?";
         try (PreparedStatement statement = connection.prepareStatement(query)) {

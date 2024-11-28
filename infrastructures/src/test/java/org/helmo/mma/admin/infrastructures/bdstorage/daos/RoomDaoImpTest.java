@@ -42,15 +42,6 @@ class RoomDaoImpTest {
         roomDao = new RoomDaoImp(connection);
     }
 
-    @Test
-    void should_throw_sqlException_when_query_fails() {
-        assertThrows(SQLException.class, () -> {
-            try (Statement stmt = connection.createStatement()) {
-                stmt.execute("DROP TABLE IF EXISTS rooms");
-            }
-            roomDao.getById("LC1");
-        });
-    }
     @AfterEach
     void tearDown() throws SQLException {
         try (Statement stmt = connection.createStatement()) {
@@ -87,6 +78,15 @@ class RoomDaoImpTest {
         assertNull(room);
     }
 
+    @Test
+    void should_throw_sqlException_when_query_fails() {
+        assertThrows(SQLException.class, () -> {
+            try (Statement stmt = connection.createStatement()) {
+                stmt.execute("DROP TABLE IF EXISTS rooms");
+            }
+            roomDao.getById("LC1");
+        });
+    }
     @Test
     void should_return_null_when_room_id_is_null() {
         assertNull(roomDao.getById(null));

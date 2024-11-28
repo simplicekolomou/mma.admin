@@ -47,7 +47,7 @@ class ReservationMapperTest {
 
     @Test
     void should_convert_reservation_to_reservationDatas() {
-        Reservation reservation = new Reservation("LC1", "F678901", LocalDate.now(), new Slot(LocalTime.of(9, 00), LocalTime.of(10, 00)), "test reservation", 20);
+        Reservation reservation = new Reservation("LC1", "F678901", LocalDate.now(), new Slot(LocalTime.of(9, 0), LocalTime.of(10, 0)), "test reservation", 20);
         ReservationAndServiceDatas reservationAndServiceDatas = new ReservationAndServiceDatas(reservation, null);
         ReservationDatas reservationDatas = mapper.reservationToReservationDto(reservationAndServiceDatas);
 

@@ -59,9 +59,7 @@ class ReservationValidatorTest {
     void should_throw_NotFoundUserException_when_user_not_found() {
         when(usersMock.getAll()).thenReturn(Collections.emptyList());
 
-        assertThrows(NotFoundUserException.class, () -> {
-            request.isValidReservation(reservation);
-        }, "Matricule inconnu");
+        assertThrows(NotFoundUserException.class, () -> request.isValidReservation(reservation), "Matricule inconnu");
     }
 
     @Test
@@ -69,9 +67,7 @@ class ReservationValidatorTest {
         when(usersMock.getById("A12345")).thenReturn(user);
         when(roomsMock.getById("LB1")).thenReturn(null);
 
-        assertThrows(NotFoundRoomException.class, () -> {
-            request.isValidReservation(reservation);
-        }, "Salle inconnue");
+        assertThrows(NotFoundRoomException.class, () -> request.isValidReservation(reservation), "Salle inconnue");
     }
 
     @Test
@@ -80,9 +76,7 @@ class ReservationValidatorTest {
         when(roomsMock.getById("LB1")).thenReturn(room);
         when(room.capacity()).thenReturn(5);
 
-        assertThrows(OutOfCapacityException.class, () -> {
-            request.isValidReservation(reservation);
-        }, "Capacité insuffisante");
+        assertThrows(OutOfCapacityException.class, () -> request.isValidReservation(reservation), "Capacité insuffisante");
     }
 
     @Test
@@ -95,9 +89,7 @@ class ReservationValidatorTest {
         when(calendarMock.buildCalendar(reservation.date(), roomsMock.getAll())).thenReturn(Collections.singletonMap("LB1", Map.of(
                 new Slot(LocalTime.of(9, 0), LocalTime.of(10, 0)), false
         )));
-        assertThrows(OccupiedException.class, () -> {
-            request.isValidReservation(reservation);
-        }, "Crénau déjà occupé");
+        assertThrows(OccupiedException.class, () -> request.isValidReservation(reservation), "Crénau déjà occupé");
     }
 
     @Test
@@ -113,7 +105,7 @@ class ReservationValidatorTest {
     }
 
     @Test
-    void should_add_reservation_when_reservation_is_valid() throws OccupiedException, NotFoundUserException, NotFoundRoomException, OutOfCapacityException {
+    void should_add_reservation_when_reservation_is_valid() throws OccupiedException {
         when(usersMock.getById("A12345")).thenReturn(user);
         when(roomsMock.getById("LB1")).thenReturn(room);
         when(room.capacity()).thenReturn(15);

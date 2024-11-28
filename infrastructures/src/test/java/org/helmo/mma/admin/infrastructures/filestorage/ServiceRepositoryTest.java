@@ -70,5 +70,4 @@ class ServiceRepositoryTest {
         assertEquals(4, services.size());
         assertEquals(services.get(0).description(), "Cafe et boissons");
     }
-
 }
