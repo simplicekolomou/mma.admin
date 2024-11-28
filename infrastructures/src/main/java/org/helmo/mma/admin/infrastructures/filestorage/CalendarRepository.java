@@ -17,7 +17,6 @@ import java.util.Set;
  */
 public class CalendarRepository implements ICalendarRepository {
     private final ReservationManager reservationManager;
-    private final UserAndRoomDao<User> userAndRoomDao;
 
     /**
      * Constructor of the class CalendarRepository.
@@ -25,7 +24,6 @@ public class CalendarRepository implements ICalendarRepository {
      * @throws InvalidPathException if the path is invalid.
      */
     public CalendarRepository(String calendarFile, UserAndRoomDao<User> userAndRoomDao) throws InvalidPathException {
-        this.userAndRoomDao = userAndRoomDao;
         this.reservationManager = new ReservationManager(calendarFile, userAndRoomDao);
     }
 

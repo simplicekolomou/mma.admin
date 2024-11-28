@@ -97,7 +97,7 @@ public class ApplicationLauncher {
         IMyCalendar calendar = new MyCalendar(workingDaySlots, calendarRepo);
         PresenterFormatter formatter = new PresenterFormatter(calendar, roomsRepo);
         IReservationDto mapper = new ReservationMapper(userRepo, roomsRepo);
-        ReservationValidator request = new ReservationValidator(calendar, roomsRepo, userRepo, calendarRepo, mapper);
+        ReservationValidator request = new ReservationValidator(calendar, roomsRepo, userRepo, calendarRepo);
         ProposalGenerator proposalGenerator = new ProposalGenerator(calendar, workingDaySlots, roomsRepo);
         View view = new View();
         IPresenterServices services = new PresenterServices(calendar, request, mapper, proposalGenerator, serviceDao);

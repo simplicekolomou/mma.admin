@@ -19,6 +19,7 @@ import java.util.List;
 public class ServiceRepository implements ServiceDao {
     private final String path;
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final int EXPECTED_LENGTH = 2;
 
     /**
      * Constructor
@@ -67,7 +68,7 @@ public class ServiceRepository implements ServiceDao {
 
     private Service parseElement(String line) {
         String[] elements = line.split(",");
-        if(elements.length == 2){
+        if(elements.length == EXPECTED_LENGTH){
             return new Service(Integer.parseInt(elements[0]), elements[1]);
         }else {
             throw new ArrayIndexOutOfBoundsException("Le nombre de colonne n'est pas correct");

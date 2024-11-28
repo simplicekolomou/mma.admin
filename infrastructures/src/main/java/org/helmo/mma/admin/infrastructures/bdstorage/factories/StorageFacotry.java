@@ -10,6 +10,9 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 
+/**
+ * This class is a factory for creating a storage
+ */
 public class StorageFacotry implements IStorageFactory {
     private static final Logger LOGGER = LogManager.getLogger();
     private final String url;
@@ -17,11 +20,22 @@ public class StorageFacotry implements IStorageFactory {
     private final String password;
     private Connection connection;
 
+    /**
+     * Constructor
+     * @param url the url of the database
+     * @param user the user of the database
+     * @param password the password of the database
+     */
     public StorageFacotry(String url, String user, String password) {
         this.url = url;
         this.user = user;
         this.password = password;
     }
+
+    /**
+     * This method creates a SQL storage
+     * @return the SQL storage
+     */
     @Override
     public ISQLStorage createSQLStorage() {
         try {
@@ -33,6 +47,9 @@ public class StorageFacotry implements IStorageFactory {
         }
     }
 
+    /**
+     * This method closes the connection
+     */
     @Override
     public void close(){
         try {
@@ -42,6 +59,10 @@ public class StorageFacotry implements IStorageFactory {
         }
     }
 
+    /**
+     * This method gets the connection
+     * @return the connection
+     */
     public Connection getConnextion() {
         return connection;
     }

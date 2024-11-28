@@ -17,7 +17,6 @@ import java.util.Map;
  * This class manages the reservations services in the database.
  */
 public class ReservationsServicesDaoImp implements ReservationServicesDao {
-    private static final Logger LOGGER = LogManager.getLogger();
     private final Connection connection;
 
     /**

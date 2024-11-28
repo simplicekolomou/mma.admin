@@ -23,7 +23,6 @@ public class ReservationValidator {
     private final UserAndRoomDao<User> users;
     private final ICalendarRepository calendarRepo;
     private final IMyCalendar calendar;
-    private final IReservationDto mapper;
 
     /**
      * Constructor
@@ -31,14 +30,12 @@ public class ReservationValidator {
      * @param rooms : an instance of the AllRooms class, which loads the list of rooms.
      * @param users : an instance of the AllUsers class, which loads the list of users.
      * @param calendarRepository : the calendarRepository, which loads the day's events.
-     * @param mapper : the mapper, which maps a reservation to an event prior to storage.
      */
-    public ReservationValidator(IMyCalendar calendar, UserAndRoomDao<Room> rooms, UserAndRoomDao<User> users, ICalendarRepository calendarRepository, IReservationDto mapper){
+    public ReservationValidator(IMyCalendar calendar, UserAndRoomDao<Room> rooms, UserAndRoomDao<User> users, ICalendarRepository calendarRepository){
         this.rooms = rooms;
         this.calendarRepo = calendarRepository;
         this.users = users;
         this.calendar = calendar;
-        this.mapper = mapper;
     }
 
     /**

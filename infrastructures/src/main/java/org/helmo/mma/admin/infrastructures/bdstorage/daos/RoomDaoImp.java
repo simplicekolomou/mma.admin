@@ -31,9 +31,10 @@ public class RoomDaoImp implements UserAndRoomDao<Room> {
         List<Room> rooms = new ArrayList<>();
         String query = "SELECT * FROM rooms";
         try(PreparedStatement statement = connection.prepareStatement(query)){
-            ResultSet rs = statement.executeQuery();
-            while (rs.next()) {
-                rooms.add(new Room(rs.getString("id_room"), rs.getString("name"), rs.getInt("capacity")));
+            try(ResultSet rs = statement.executeQuery()){
+                while (rs.next()) {
+                    rooms.add(new Room(rs.getString("id_room"), rs.getString("name"), rs.getInt("capacity")));
+                }
             }
         } catch (SQLException e) {
             e.printStackTrace();

@@ -34,10 +34,11 @@ public class UserDaoImp implements UserAndRoomDao<User> {
         List<User> users = new ArrayList<>();
         String query = "SELECT * FROM members";
         try(PreparedStatement statement = connection.prepareStatement(query)){
-            ResultSet rs = statement.executeQuery();
-            while (rs.next()) {
-                String name = rs.getString("first_name")+" "+rs.getString("last_name");
-                users.add(new User(name, rs.getString("matricule"), rs.getString("email")));
+            try(ResultSet rs = statement.executeQuery()){
+                while (rs.next()) {
+                    String name = rs.getString("first_name")+" "+rs.getString("last_name");
+                    users.add(new User(name, rs.getString("matricule"), rs.getString("email")));
+                }
             }
         } catch (SQLException e) {
             e.printStackTrace();
