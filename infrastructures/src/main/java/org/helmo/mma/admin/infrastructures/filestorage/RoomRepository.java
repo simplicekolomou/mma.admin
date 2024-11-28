@@ -24,9 +24,9 @@ public class RoomRepository extends CsvRepository<Room> {
     @Override
     public Room parseElement(String line) {
         String [] fields = line.split(",");
-        Room room = null;
-        int col = 2;
-        if(fields.length > col){
+        Room room;
+        int expectedLength = 3;
+        if(fields.length == expectedLength){
             room = new Room(fields[0].trim(), fields[1].trim(), Integer.parseInt(fields[2].trim()));
         }else {
             throw new ArrayIndexOutOfBoundsException("Le nombre de colonne n'est pas correct");

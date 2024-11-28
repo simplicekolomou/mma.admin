@@ -1,8 +1,6 @@
 package org.helmo.mma.admin.infrastructures.bdstorage.daos;
-
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.helmo.mma.admin.domains.entities.ReservationService;
+import org.helmo.mma.admin.domains.exceptions.ResourceNotAvailableException;
 import org.helmo.mma.admin.domains.ports.ReservationServicesDao;
 
 import java.sql.Connection;
@@ -27,13 +25,8 @@ public class ReservationsServicesDaoImp implements ReservationServicesDao {
         this.connection = connection;
     }
 
-    /**
-     * This method creates a reservation service.
-     * @param services : the services
-     * @throws SQLException : the sql exception
-     */
     @Override
-    public void createReservationService(Map<Integer, List<Integer>> services) throws SQLException {
+    public void createReservationService(Map<Integer, List<Integer>> services) throws ResourceNotAvailableException {
         String query = "INSERT INTO reservations_services (id_reservation, id_service) VALUES (?, ?)";
         try (PreparedStatement statement = connection.prepareStatement(query)) {
             for (Map.Entry<Integer, List<Integer>> entry : services.entrySet()) {
@@ -44,16 +37,13 @@ public class ReservationsServicesDaoImp implements ReservationServicesDao {
                 }
             }
             statement.executeBatch();
+        }catch (SQLException e){
+            throw new ResourceNotAvailableException("Impossible de créer la réservation");
         }
     }
 
-   /**
-     * This method gets the reservation services.
-     * @return the reservation services
-     * @throws SQLException : the sql exception
-     */
     @Override
-    public List<ReservationService> getReservationService() throws SQLException {
+    public List<ReservationService> getReservationService() throws ResourceNotAvailableException {
         String query = "SELECT * FROM reservations_services";
         List<ReservationService> reservationServices = new ArrayList<>();
         try(PreparedStatement statement = connection.prepareStatement(query)) {
@@ -63,7 +53,11 @@ public class ReservationsServicesDaoImp implements ReservationServicesDao {
                             resultSet.getInt("id_reservation"),
                             resultSet.getInt("id_service")));
                 }
+            }catch (SQLException e){
+                throw new ResourceNotAvailableException("Impossible de récupérer les réservations");
             }
+        }catch (SQLException e){
+            throw new ResourceNotAvailableException("Impossible de récupérer les réservations");
         }
         return reservationServices;
     }

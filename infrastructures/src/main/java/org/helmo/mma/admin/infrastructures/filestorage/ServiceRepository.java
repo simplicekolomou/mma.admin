@@ -19,7 +19,6 @@ import java.util.List;
 public class ServiceRepository implements ServiceDao {
     private final String path;
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final int EXPECTED_LENGTH = 2;
 
     /**
      * Constructor
@@ -35,20 +34,11 @@ public class ServiceRepository implements ServiceDao {
         }
     }
 
-    /**
-     * This method returns the service with the specified id.
-     * @param id : the id of the service to be returned.
-     * @return : the service with the specified id.
-     */
     @Override
     public Service getService(int id) {
         return getAllServices().stream().filter(service -> service.idService() == id).findFirst().orElse(null);
     }
 
-    /**
-     * This method returns the list of all services.
-     * @return : the list of all services.
-     */
     @Override
     public List<Service> getAllServices() {
         List<Service> elements = new ArrayList<>();
@@ -60,7 +50,6 @@ public class ServiceRepository implements ServiceDao {
                 line = reader.readLine();
             }
         } catch (IOException e) {
-            LOGGER.warn("Erreur de la lecture du fichier {csv}" + e.getMessage());
             throw new RuntimeException("Erreur de lecture de fichier"+e.getMessage());
         }
         return elements;
@@ -68,7 +57,8 @@ public class ServiceRepository implements ServiceDao {
 
     private Service parseElement(String line) {
         String[] elements = line.split(",");
-        if(elements.length == EXPECTED_LENGTH){
+        int expectedLength = 2;
+        if(elements.length == expectedLength){
             return new Service(Integer.parseInt(elements[0]), elements[1]);
         }else {
             throw new ArrayIndexOutOfBoundsException("Le nombre de colonne n'est pas correct");

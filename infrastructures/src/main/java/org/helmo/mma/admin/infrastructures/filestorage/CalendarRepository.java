@@ -26,45 +26,20 @@ public class CalendarRepository implements ICalendarRepository {
     public CalendarRepository(String calendarFile, UserAndRoomDao<User> userAndRoomDao) throws InvalidPathException {
         this.reservationManager = new ReservationManager(calendarFile, userAndRoomDao);
     }
-
-    /**
-     * This methode is used to load all the events for today.
-     * @param date the date.
-     * @return a list of events.
-     */
     @Override
     public List<Reservation> loadReservationForToday(LocalDate date) {
         return reservationManager.loadReservationsForToday(date);
     }
-
-    /**
-     * This methode is used to add an event.
-     * @param reservation the event to be added.
-     */
     @Override
     public void addReservationAndServices(Reservation reservation, Set<Integer> selectedServices) {
         reservationManager.addReservation(reservation);
         reservationManager.addServices(reservation, selectedServices);
     }
 
-    /**
-     * This method is used to load all the events for a room for a specific date.
-     * @param idRoom : the id of the room.
-     * @param date : the date.
-     * @return : a list of today's events.
-     */
     @Override
     public List<Reservation> loadRoomReservationForADate(String idRoom, LocalDate date) {
         return reservationManager.loadRoomEventForADate(idRoom, date);
     }
-
-    /**
-     * This method is used to get an event for a room for a specific date and start time.
-     * @param date : the date.
-     * @param idRoom : the id of the room.
-     * @param startTime : the start time.
-     * @return : an event if it exists, otherwise null.
-     */
     @Override
     public ReservationAndServiceDatas getReservationAndServices(LocalDate date, String idRoom, LocalTime startTime) {
         return reservationManager.getReservation(date, idRoom, startTime);

@@ -1,5 +1,7 @@
 package org.helmo.mma.admin.infrastructures.bdstorage.daos;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.helmo.mma.admin.domains.entities.Room;
 import org.helmo.mma.admin.domains.ports.UserAndRoomDao;
 
@@ -13,6 +15,7 @@ import java.util.List;
  */
 public class RoomDaoImp implements UserAndRoomDao<Room> {
     private final Connection connection;
+    private static final Logger LOGGER = LogManager.getLogger();
 
     /**
      * Constructor
@@ -35,9 +38,11 @@ public class RoomDaoImp implements UserAndRoomDao<Room> {
                 while (rs.next()) {
                     rooms.add(new Room(rs.getString("id_room"), rs.getString("name"), rs.getInt("capacity")));
                 }
+            }catch (SQLException e) {
+                LOGGER.error("Erreur lors de l'exécution de la requête. ", e);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOGGER.error("Impossible de charger les salles. ", e);
         }
         return rooms;
     }
@@ -56,6 +61,8 @@ public class RoomDaoImp implements UserAndRoomDao<Room> {
                 if (rs.next()) {
                     return new Room(rs.getString("id_room"), rs.getString("name"), rs.getInt("capacity"));
                 }
+            }catch (SQLException e) {
+                LOGGER.error("Erreur lors de ");
             }
         } catch (SQLException e) {
             e.printStackTrace();

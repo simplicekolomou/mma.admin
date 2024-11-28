@@ -8,7 +8,6 @@ import org.helmo.mma.admin.domains.exceptions.OccupiedException;
 import org.helmo.mma.admin.domains.exceptions.OutOfCapacityException;
 import org.helmo.mma.admin.domains.ports.IMyCalendar;
 import org.helmo.mma.admin.domains.entities.User;
-import org.helmo.mma.admin.domains.ports.IReservationDto;
 import org.helmo.mma.admin.domains.ports.ICalendarRepository;
 import org.helmo.mma.admin.domains.ports.UserAndRoomDao;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,8 +31,6 @@ class ReservationValidatorTest {
     private ICalendarRepository calendarRepoMock;
     @Mock
     private IMyCalendar calendarMock;
-    @Mock
-    private IReservationDto mapperMock;
 
     private ReservationValidator request;
     @Mock
@@ -51,8 +48,7 @@ class ReservationValidatorTest {
         usersMock = mock(UserAndRoomDao.class);
         calendarRepoMock = mock(ICalendarRepository.class);
         calendarMock = mock(IMyCalendar.class);
-        mapperMock = mock(IReservationDto.class);
-        request = new ReservationValidator(calendarMock, roomsMock, usersMock, calendarRepoMock, mapperMock);
+        request = new ReservationValidator(calendarMock, roomsMock, usersMock, calendarRepoMock);
         user = mock(User.class);
         room = mock(Room.class);
         event = mock(Reservation.class);

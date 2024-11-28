@@ -33,11 +33,6 @@ public abstract class CsvRepository<T> implements UserAndRoomDao<T> {
             throw new InvalidPathException("Chemin de fichier incorrect");
         }
     }
-
-    /**
-     * This method loads all the T elements in the file.
-     * @return : returns a list of T. T will be defined according to the parameter.
-     */
     @Override
     public List<T> getAll(){
         List<T> elements = new ArrayList<>();

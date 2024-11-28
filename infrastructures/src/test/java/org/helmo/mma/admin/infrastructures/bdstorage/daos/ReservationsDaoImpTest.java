@@ -3,6 +3,7 @@ package org.helmo.mma.admin.infrastructures.bdstorage.daos;
 import org.helmo.mma.admin.domains.ReservationAndServiceDatas;
 import org.helmo.mma.admin.domains.Slot;
 import org.helmo.mma.admin.domains.entities.Reservation;
+import org.helmo.mma.admin.domains.exceptions.ResourceNotAvailableException;
 import org.helmo.mma.admin.domains.ports.ReservationDao;
 import org.helmo.mma.admin.domains.ports.ReservationServicesDao;
 import org.junit.jupiter.api.AfterEach;
@@ -82,7 +83,7 @@ class ReservationsDaoImpTest {
     }
 
     @Test
-    public void should_add_reservation_if_it_is_valid() throws SQLException {
+    public void should_add_reservation_if_it_is_valid() throws SQLException, ResourceNotAvailableException {
         reservationDao.addReservation(reservation);
         try (PreparedStatement statement = connection.prepareStatement("SELECT * FROM reservations WHERE id_room = ?")) {
             statement.setString(1, "R01");
@@ -95,20 +96,20 @@ class ReservationsDaoImpTest {
     }
 
     @Test
-    public void should_return_last_reservation_id() throws SQLException {
+    public void should_return_last_reservation_id() throws SQLException, ResourceNotAvailableException {
         reservationDao.addReservation(reservation);
         int lastId = reservationDao.getLastReservationId();
         assertEquals(1, lastId);
     }
 
     @Test
-    void should_return_negative_int_when_no_reservation() throws SQLException {
+    void should_return_negative_int_when_no_reservation() throws SQLException, ResourceNotAvailableException {
         int lastId = reservationDao.getLastReservationId();
         assertEquals(-1, lastId);
     }
 
     @Test
-    public void should_load_reservation_and_services_of_room_for_a_today() throws SQLException {
+    public void should_load_reservation_and_services_of_room_for_a_today() throws SQLException, ResourceNotAvailableException {
         reservationDao.addReservation(reservation);
         int idLastReservation = reservationDao.getLastReservationId();
         reservationServicesDao.createReservationService(new HashMap<>(Map.of(idLastReservation, List.of(1))));
@@ -119,7 +120,7 @@ class ReservationsDaoImpTest {
     }
 
     @Test
-    public void should_load_todays_reservations() throws SQLException {
+    public void should_load_todays_reservations() throws SQLException, ResourceNotAvailableException {
         Reservation reservation1 = new Reservation("R01", "A123456", LocalDate.now(), new Slot(LocalTime.of(10, 0), LocalTime.of(11, 0)), "Réunion", 5);
         reservationDao.addReservation(reservation1);
         List<Reservation> reservations = reservationDao.loadReservationForToday(LocalDate.now());
@@ -128,7 +129,7 @@ class ReservationsDaoImpTest {
     }
 
     @Test
-    public void should_load_room_reservation_for_a_date() throws SQLException {
+    public void should_load_room_reservation_for_a_date() throws SQLException, ResourceNotAvailableException {
         reservationDao.addReservation(reservation);
         List<Reservation> reservations = reservationDao.loadRoomReservationForADate("R01", LocalDate.parse("2024-11-03"));
         assertFalse(reservations.isEmpty());
@@ -136,19 +137,19 @@ class ReservationsDaoImpTest {
     }
 
     @Test
-    public void should_return_null_when_no_reservation_found() throws SQLException {
+    public void should_return_null_when_no_reservation_found() throws SQLException, ResourceNotAvailableException {
         ReservationAndServiceDatas reservationAndServices = reservationDao.getReservationAndServices(LocalDate.of(2024, 11, 3), "R01", LocalTime.of(10, 0));
         assertNull(reservationAndServices);
     }
 
     @Test
-    public void should_return_empty_list_when_no_reservations_for_today() throws SQLException {
+    public void should_return_empty_list_when_no_reservations_for_today() throws SQLException, ResourceNotAvailableException {
         List<Reservation> reservations = reservationDao.loadReservationForToday(LocalDate.now());
         assertTrue(reservations.isEmpty());
     }
 
     @Test
-    public void should_return_empty_list_when_no_reservations_for_room_and_date() throws SQLException {
+    public void should_return_empty_list_when_no_reservations_for_room_and_date() throws SQLException, ResourceNotAvailableException {
         List<Reservation> reservations = reservationDao.loadRoomReservationForADate("R01", LocalDate.parse("2024-11-03"));
         assertTrue(reservations.isEmpty());
     }
@@ -187,7 +188,7 @@ class ReservationsDaoImpTest {
         reservationDao = new ReservationsDaoImp(mockConnection);
         when(mockConnection.prepareStatement(anyString())).thenThrow(new SQLException("Database error"));
 
-        assertThrows(SQLException.class, () -> reservationDao.loadRoomReservationForADate("R01", LocalDate.of(2024, 11, 3)));
+        assertThrows(ResourceNotAvailableException.class, () -> reservationDao.loadRoomReservationForADate("R01", LocalDate.of(2024, 11, 3)));
     }
 
     @Test
@@ -197,6 +198,6 @@ class ReservationsDaoImpTest {
         reservationDao = new ReservationsDaoImp(mockConnection);
         when(mockConnection.prepareStatement(anyString())).thenThrow(new SQLException("Database error"));
 
-        assertThrows(SQLException.class, () -> reservationDao.loadRoomReservationForADate(idRoom, date));
+        assertThrows(ResourceNotAvailableException.class, () -> reservationDao.loadRoomReservationForADate(idRoom, date));
     }
 }

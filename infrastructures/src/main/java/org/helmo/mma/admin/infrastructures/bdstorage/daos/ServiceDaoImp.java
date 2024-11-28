@@ -1,5 +1,7 @@
 package org.helmo.mma.admin.infrastructures.bdstorage.daos;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.helmo.mma.admin.domains.entities.Service;
 import org.helmo.mma.admin.domains.ports.ServiceDao;
 
@@ -17,6 +19,7 @@ import java.util.List;
  */
 public class ServiceDaoImp implements ServiceDao {
     private final Connection connection;
+    private static final Logger LOGGER = LogManager.getLogger();
 
     /**
      * Constructor
@@ -26,11 +29,6 @@ public class ServiceDaoImp implements ServiceDao {
         this.connection = connection;
     }
 
-    /**
-     * Get a service by its id
-     * @param id the id of the service
-     * @return the service if it exists, null otherwise
-     */
     @Override
     public Service getService(int id) {
         String query = "SELECT * FROM services WHERE id = ?";
@@ -41,10 +39,10 @@ public class ServiceDaoImp implements ServiceDao {
                     return new Service(rs.getInt("id"), rs.getString("description"));
                 }
             }catch (SQLException e){
-                e.printStackTrace();
+                LOGGER.error("Erreur lors de l'exécution de la requête. ", e);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOGGER.error("Impossible de charger le service. ", e);
         }
         return null;
     }
@@ -59,10 +57,10 @@ public class ServiceDaoImp implements ServiceDao {
                     services.add(new Service(rs.getInt("id"), rs.getString("description")));
                 }
             }catch (SQLException e){
-                e.printStackTrace();
+                LOGGER.error("Erreur lors de l'exécution de la requête. ", e);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOGGER.error("Impossible de charger les services. ", e);
         }
         return services;
     }

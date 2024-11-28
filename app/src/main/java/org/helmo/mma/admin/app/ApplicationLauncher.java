@@ -6,6 +6,7 @@ import org.apache.logging.log4j.Logger;
 import org.helmo.mma.admin.domains.*;
 import org.helmo.mma.admin.domains.entities.Room;
 import org.helmo.mma.admin.domains.entities.User;
+import org.helmo.mma.admin.domains.exceptions.NoConnexionException;
 import org.helmo.mma.admin.domains.ports.*;
 import org.helmo.mma.admin.domains.services.ReservationService;
 import org.helmo.mma.admin.infrastructures.bdstorage.factories.StorageFacotry;
@@ -24,47 +25,68 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
+/**
+ * This class is used to launch the application.
+ */
 public class ApplicationLauncher {
     private static final Logger LOGGER = LogManager.getLogger();
 
-    public void launch(OptionSet fileOptions, OptionSet dbOptions) {
+    /**
+     * this method initializes all application objects and launches the application
+     * @param fileOptions : the options for the file
+     * @param dbOptions : the options for the database
+     */
+    public void launch(OptionSet fileOptions, OptionSet dbOptions) throws  NoConnexionException{
+        if (fileOptions != null) {
+            handleFileOptions(fileOptions);
+        }else if (dbOptions != null) {
+            handleDbOptions(dbOptions);
+        }
+    }
+
+    private void handleFileOptions(OptionSet fileOptions) {
         try {
-            if (fileOptions != null && fileOptions.has("dir")) {
+            if (fileOptions.has("dir")) {
                 String directoryPath = (String) fileOptions.valueOf("dir");
-                if (!Files.exists(Paths.get(directoryPath))) {
-                    System.out.println("Le répertoire spécifié est incorrect");
-                    return;
-                }
                 initializeFromFile(directoryPath);
             }
-        }catch (IOException e) {
+        } catch (IOException e) {
             LOGGER.error("Erreur lors de l'initialisation de l'application: " + e.getMessage());
         }
-        try{
-            if (dbOptions != null && dbOptions.has("url") && dbOptions.has("user") && dbOptions.has("pass")) {
-                String url = (String) dbOptions.valueOf("url");
-                String user = (String) dbOptions.valueOf("user");
-                String pass = (String) dbOptions.valueOf("pass");
-                String connectionUrl = url + "?user=" + user + "&password=" + pass;
-                if (!isValidUrl(connectionUrl) || user == null || pass == null) {
-                    System.out.println(" argument requis db manquant ou incorrect");
-                    return;
+    }
+
+    private void handleDbOptions(OptionSet dbOptions) throws NoConnexionException {
+        if (dbOptions.has("url") && dbOptions.has("user") && dbOptions.has("pass")) {
+            String url = (String) dbOptions.valueOf("url");
+            String user = (String) dbOptions.valueOf("user");
+            String pass = (String) dbOptions.valueOf("pass");
+            String connectionUrl = url + "?user=" + user + "&password=" + pass;
+            if (isValidDbOptions(connectionUrl, user, pass)) {
+                try {
+                    initializeFromDatabase(url, user, pass);
+                } catch (InvalidPathException e) {
+                    LOGGER.info("argument requis dir manquant ou incorrect");
                 }
-                initializeFromDatabase(url, user, pass);
+            } else {
+                LOGGER.error("argument requis db manquant ou incorrect");
             }
-        } catch (InvalidPathException e) {
-            LOGGER.info(" argument requis dir manquant ou incorrect");
         }
+    }
+
+    private boolean isValidDbOptions(String connectionUrl, String user, String pass) {
+        return isValidUrl(connectionUrl) && user != null && pass != null;
     }
 
     private void initializeFromFile(String directoryPath) throws IOException {
         String calendarFilePath = String.valueOf(Paths.get(directoryPath, "calendar.ics"));
         Path calendarFile = Paths.get(calendarFilePath);
-
         if (!createCalendarFile(calendarFile, calendarFilePath)) {
             return;
         }
+        initializeRepositories(directoryPath, calendarFilePath);
+    }
 
+    private void initializeRepositories(String directoryPath, String calendarFilePath) {
         try {
             UserAndRoomDao<Room> roomsRepo = new RoomRepository(String.valueOf(Paths.get(directoryPath, "rooms.csv")));
             String userFilePath = String.valueOf(Paths.get(directoryPath, "users.csv"));
@@ -79,7 +101,7 @@ public class ApplicationLauncher {
         }
     }
 
-    private void initializeFromDatabase(String url, String user, String pass) throws InvalidPathException {
+    private void initializeFromDatabase(String url, String user, String pass) throws InvalidPathException, NoConnexionException {
         try(IStorageFactory factory = new StorageFacotry(url, user, pass)){
             ISQLStorage storage = factory.createSQLStorage();
             UserAndRoomDao<Room> roomsDao = storage.getRoomDao();
@@ -88,7 +110,7 @@ public class ApplicationLauncher {
             ServiceDao serviceDao = storage.getServiceDao();
             initializeApplication(roomsDao, usersDao, calendarRepo, serviceDao);
         }catch (IOException e){
-            LOGGER.info(e.getMessage());
+            LOGGER.error(e.getMessage());
         }
     }
 
@@ -101,7 +123,7 @@ public class ApplicationLauncher {
         ProposalGenerator proposalGenerator = new ProposalGenerator(calendar, workingDaySlots, roomsRepo);
         View view = new View();
         IPresenterServices services = new PresenterServices(calendar, request, mapper, proposalGenerator, serviceDao);
-        Presenter presenter = new Presenter(formatter, view, services);
+        IPresenter presenter = new Presenter(formatter, view, services);
         presenter.display();
         presenter.menu();
     }
@@ -111,16 +133,28 @@ public class ApplicationLauncher {
             File file = new File(calendarFilePath);
             if (!file.createNewFile()) {
                 LOGGER.error("Problème lors de la création du fichier .ics");
-                System.out.println("Problème lors de la création du fichier .ics");
                 return false;
             }
         }
-        System.out.println("Fichier .ics créé avec succès");
         return true;
     }
 
+    /**
+     * This method launches the application
+     * @param validator : the argument validator
+     */
+    public void launchApplication(ArgumentValidator validator) throws NoConnexionException {
+        if (validator.hasValidFileOptions()) {
+            launch(validator.getFileOptions(), null);
+        } else if (validator.hasValidDbOptions()) {
+            launch(null, validator.getDbOptions());
+        } else if (!validator.hasValidDbOptions()) {
+            LOGGER.info("argument requis dir ou db manquant ou incorrect");
+        }
+    }
+
     private boolean isValidUrl(String url) {
-        String URL_REGEX = "^jdbc:mysql://([\\d]{1,3}\\.){3}[\\d]{1,3}:[\\d]{1,5}/[\\w]+\\?user=[\\w]+&password=[\\w]+$";
-        return url != null && !url.isEmpty() && url.matches(URL_REGEX);
+        String regEx = "^jdbc:mysql://([\\d]{1,3}\\.){3}[\\d]{1,3}:[\\d]{1,5}/[\\w]+\\?user=[\\w]+&password=[\\w]+$";
+        return url != null && !url.isEmpty() && url.matches(regEx);
     }
 }

@@ -1,5 +1,6 @@
 package org.helmo.mma.admin.infrastructures.bdstorage.factories;
 
+import org.helmo.mma.admin.domains.exceptions.NoConnexionException;
 import org.helmo.mma.admin.domains.ports.IStorageFactory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,18 +24,18 @@ class StorageFacotryTest {
     }
 
     @Test
-    void should_create_SQLStorage_when_connexion_string_is_valid() {
+    void should_create_SQLStorage_when_connexion_string_is_valid() throws NoConnexionException {
         assertNotNull(storageFacotry.createSQLStorage());
     }
 
     @Test
-    void should_return_null_when_url_is_not_valid() {
+    void should_return_null_when_url_is_not_valid() throws NoConnexionException {
         IStorageFactory factory = new StorageFacotry(null, null, null);
         assertNull(factory.createSQLStorage());
     }
 
     @Test
-    void should_close_connection() throws SQLException {
+    void should_close_connection() throws SQLException, NoConnexionException {
         storageFacotry.createSQLStorage();
         storageFacotry.close();
         assertTrue(storageFacotry.getConnextion().isClosed());

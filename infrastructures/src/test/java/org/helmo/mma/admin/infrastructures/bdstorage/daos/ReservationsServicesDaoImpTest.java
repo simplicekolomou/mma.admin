@@ -4,6 +4,7 @@ import org.helmo.mma.admin.domains.Slot;
 import org.helmo.mma.admin.domains.entities.Reservation;
 import org.helmo.mma.admin.domains.entities.ReservationService;
 import org.helmo.mma.admin.domains.entities.Service;
+import org.helmo.mma.admin.domains.exceptions.ResourceNotAvailableException;
 import org.helmo.mma.admin.domains.ports.ReservationDao;
 import org.helmo.mma.admin.domains.ports.ReservationServicesDao;
 import org.helmo.mma.admin.domains.ports.ServiceDao;
@@ -85,7 +86,7 @@ class ReservationsServicesDaoImpTest {
     }
 
     @Test
-    void should_create_service() throws SQLException {
+    void should_create_service() throws SQLException, ResourceNotAvailableException {
         reservationServicesDao.createReservationService(service);
         List<ReservationService> reservationServicse = reservationServicesDao.getReservationService();
         assertNotNull(reservationServicse);

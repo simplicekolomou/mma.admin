@@ -2,6 +2,8 @@ package org.helmo.mma.admin.domains.services;
 
 import org.helmo.mma.admin.domains.Slot;
 import org.helmo.mma.admin.domains.entities.Reservation;
+import org.helmo.mma.admin.domains.exceptions.NoConnexionException;
+import org.helmo.mma.admin.domains.exceptions.ResourceNotAvailableException;
 import org.helmo.mma.admin.domains.ports.ISQLStorage;
 import org.helmo.mma.admin.domains.ports.IStorageFactory;
 import org.helmo.mma.admin.domains.ports.ReservationDao;
@@ -17,7 +19,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class ReservationServiceTest {
@@ -30,7 +31,7 @@ class ReservationServiceTest {
     private ReservationDao mockReservationDao;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws NoConnexionException {
         mockFactory = mock(IStorageFactory.class);
         mockStorage = mock(ISQLStorage.class);
         mockReservationDao = mock(ReservationDao.class);
@@ -41,7 +42,7 @@ class ReservationServiceTest {
     }
 
     @Test
-    void should_add_reservation_and_services() throws SQLException {
+    void should_add_reservation_and_services() throws SQLException, ResourceNotAvailableException {
         Reservation reservation = new Reservation("R01", "A123456", LocalDate.of(2024, 11, 3), new Slot(LocalTime.of(10, 0), LocalTime.of(11, 0)), "Meeting", 5);
         Set<Integer> services = new HashSet<>(List.of(1, 2));
 
@@ -54,7 +55,7 @@ class ReservationServiceTest {
     }
 
     @Test
-    void should_load_reservation_for_today() throws SQLException {
+    void should_load_reservation_for_today() throws SQLException, ResourceNotAvailableException {
         LocalDate today = LocalDate.now();
         reservationService.loadReservationForToday(today);
 
@@ -62,7 +63,7 @@ class ReservationServiceTest {
     }
 
     @Test
-    void should_load_room_reservation_for_a_date() throws SQLException {
+    void should_load_room_reservation_for_a_date() throws SQLException, ResourceNotAvailableException {
         String roomId = "R01";
         LocalDate date = LocalDate.of(2024, 11, 3);
         reservationService.loadRoomReservationForADate(roomId, date);
@@ -71,7 +72,7 @@ class ReservationServiceTest {
     }
 
     @Test
-    void should_get_reservation_and_services() throws SQLException {
+    void should_get_reservation_and_services() throws SQLException, ResourceNotAvailableException {
         LocalDate date = LocalDate.of(2024, 11, 3);
         String roomId = "R01";
         LocalTime startTime = LocalTime.of(10, 0);

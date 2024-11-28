@@ -54,7 +54,7 @@ class EventConverterTest {
     }
 
     @Test
-    void reservationToVEvent() {
+    void should_convert_reservation_to_vevent() {
         // Arrange
         User user = new User("John Doe", "AF0001", "email@gmail.com");
         when(userAndRoomDao.getById("AF0001")).thenReturn(user);
@@ -72,7 +72,7 @@ class EventConverterTest {
     }
 
     @Test
-    void vEventToReservation() {
+    void should_convert_vevent_to_reservation() {
         // Arrange
         User user = new User("John Doe", "AF0001", "email@gmail.com");
         when(userAndRoomDao.getById("AF0001")).thenReturn(user);

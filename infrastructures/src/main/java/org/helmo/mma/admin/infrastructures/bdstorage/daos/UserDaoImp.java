@@ -1,5 +1,7 @@
 package org.helmo.mma.admin.infrastructures.bdstorage.daos;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.helmo.mma.admin.domains.entities.User;
 import org.helmo.mma.admin.domains.ports.UserAndRoomDao;
 
@@ -16,6 +18,7 @@ import java.util.List;
  */
 public class UserDaoImp implements UserAndRoomDao<User> {
     private final Connection connection;
+    private static final Logger LOGGER = LogManager.getLogger();
 
     /**
      * Constructor
@@ -39,9 +42,11 @@ public class UserDaoImp implements UserAndRoomDao<User> {
                     String name = rs.getString("first_name")+" "+rs.getString("last_name");
                     users.add(new User(name, rs.getString("matricule"), rs.getString("email")));
                 }
+            }catch (SQLException e){
+                LOGGER.error("Erreur lors de l'exécution de la requête.", e);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOGGER.error("Impossible de charger les users", e);
         }
         return users;
     }
@@ -61,9 +66,11 @@ public class UserDaoImp implements UserAndRoomDao<User> {
                     String name = rs.getString("first_name")+" "+rs.getString("last_name");
                     return new User(name, rs.getString("matricule"), rs.getString("email"));
                 }
+            }catch (SQLException e){
+                LOGGER.error("Erreur lors de l'exécution de la requête.", e);
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOGGER.error("Impossible de charger le user", e);
         }
         return null;
     }

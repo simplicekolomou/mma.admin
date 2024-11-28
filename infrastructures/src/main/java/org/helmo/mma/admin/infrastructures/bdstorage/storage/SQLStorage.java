@@ -36,54 +36,31 @@ public class SQLStorage implements ISQLStorage {
         this.serviceDao = new ServiceDaoImp(connection);
     }
 
-    /**
-     * Getter for the user dao
-     * @return the user dao
-     */
     @Override
     public UserAndRoomDao<User> getUserDao() {
         return userDao;
     }
 
-    /**
-     * Getter for the room dao
-     * @return the room dao
-     */
     @Override
     public UserAndRoomDao<Room> getRoomDao() {
         return roomDao;
     }
 
-    /**
-     * Getter for the reservation services dao
-     * @return the reservation services dao
-     */
     @Override
     public ReservationServicesDao getReservationServicesDao() {
         return reservationServicesDao;
     }
 
-    /**
-     * Getter for the reservation dao
-     * @return the reservation dao
-     */
     @Override
     public ReservationDao getReservationDao() {
         return reservationDao;
     }
 
-    /**
-     * Getter for the service dao
-     * @return the service dao
-     */
     @Override
     public ServiceDao getServiceDao() {
         return serviceDao;
     }
 
-    /**
-     * This method begins a transaction
-     */
     @Override
     public void beginTransaction() {
         try {
@@ -93,9 +70,6 @@ public class SQLStorage implements ISQLStorage {
         }
     }
 
-    /**
-     * This method commits a transaction
-     */
     @Override
     public void commitTransaction() {
         try {
@@ -106,9 +80,6 @@ public class SQLStorage implements ISQLStorage {
         }
     }
 
-    /**
-     * This method rolls back a transaction
-     */
     @Override
     public void rollbackTransaction() {
         try {

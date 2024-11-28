@@ -10,9 +10,15 @@ import java.util.List;
  */
 public interface UserAndRoomDao<T> {
     /**
-     * this generic method loads elements from a cvs file.
-     * @return : returns the list of loaded items.
+     * This method loads all the T elements in the file.
+     * @return : returns a list of T. T will be defined according to the parameter.
      */
     List<T> getAll();
+
+    /**
+     * This method retrieves a T element by its id.
+     * @param id : the id of the element to be retrieved.
+     * @return : returns the T element if it exists, null otherwise.
+     */
     T getById(String id);
 }

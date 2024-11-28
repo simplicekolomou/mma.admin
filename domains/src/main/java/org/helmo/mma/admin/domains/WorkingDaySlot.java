@@ -10,11 +10,6 @@ import java.util.List;
  * It also loads reservations for that date
  */
 public class WorkingDaySlot implements IWorkingDaySlot {
-
-    /**
-     * This method generates an ordered collection of 30-minute periods,
-     * including a start and end time.
-     */
     @Override
     public List<Slot> generateSlots(){
         List<Slot> slots = new ArrayList<>();
@@ -27,7 +22,6 @@ public class WorkingDaySlot implements IWorkingDaySlot {
         }
         return slots;
     }
-
     @Override
     public List<Slot> generateSlots(LocalTime start, LocalTime end){
         List<Slot> slots = new ArrayList<>();

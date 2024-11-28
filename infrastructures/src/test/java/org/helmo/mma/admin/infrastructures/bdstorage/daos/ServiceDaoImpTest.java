@@ -14,8 +14,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class ServiceDaoImpTest {
@@ -71,6 +70,6 @@ class ServiceDaoImpTest {
     @Test
     void should_return_null_when_service_not_found() {
         Service service = serviceDao.getService(999);
-        assertEquals(null, service);
+        assertNull(service);
     }
 }

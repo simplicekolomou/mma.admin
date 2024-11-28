@@ -24,9 +24,9 @@ public class UsersRepository extends CsvRepository<User> {
     @Override
     public User parseElement(String line) {
         User user;
-        int col = 2;
+        int expectedLength = 3;
         String[] fields = line.split(",");
-        if (fields.length > col) {
+        if (fields.length == expectedLength) {
             String matricule = fields[0].trim();
             String name = fields[1].trim();
             String email = fields[2].trim();

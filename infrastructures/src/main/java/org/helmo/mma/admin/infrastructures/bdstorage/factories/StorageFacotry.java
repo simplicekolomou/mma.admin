@@ -2,6 +2,7 @@ package org.helmo.mma.admin.infrastructures.bdstorage.factories;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.helmo.mma.admin.domains.exceptions.NoConnexionException;
 import org.helmo.mma.admin.domains.ports.ISQLStorage;
 import org.helmo.mma.admin.domains.ports.IStorageFactory;
 import org.helmo.mma.admin.infrastructures.bdstorage.storage.SQLStorage;
@@ -31,19 +32,13 @@ public class StorageFacotry implements IStorageFactory {
         this.user = user;
         this.password = password;
     }
-
-    /**
-     * This method creates a SQL storage
-     * @return the SQL storage
-     */
     @Override
-    public ISQLStorage createSQLStorage() {
+    public ISQLStorage createSQLStorage() throws NoConnexionException {
         try {
             connection = DriverManager.getConnection(url, user, password);
             return new SQLStorage(connection);
         } catch (SQLException e) {
-            LOGGER.error("Erreur lors de la création de la connexion à la base de données: " + e.getMessage());
-            return null;
+            throw new NoConnexionException("Impossable de se connecter à la base de données: " + e.getMessage());
         }
     }
 

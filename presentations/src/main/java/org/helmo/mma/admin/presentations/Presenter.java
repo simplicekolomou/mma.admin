@@ -7,6 +7,7 @@ import org.helmo.mma.admin.domains.exceptions.NotFoundRoomException;
 import org.helmo.mma.admin.domains.exceptions.NotFoundUserException;
 import org.helmo.mma.admin.domains.exceptions.OccupiedException;
 import org.helmo.mma.admin.domains.exceptions.OutOfCapacityException;
+import org.helmo.mma.admin.domains.ports.IPresenter;
 
 import java.io.IOException;
 import java.time.Duration;
@@ -17,7 +18,7 @@ import java.util.*;
 /**
  * This manages data presentation
  */
-public class Presenter {
+public class Presenter implements IPresenter {
         private final IView view;
         private String date;
         private final PresenterFormatter formatter;
@@ -37,22 +38,16 @@ public class Presenter {
         this.services = services;
         this.date = LocalDate.now().toString();
     }
-    /**
-     * This method manages all the user's request
-     * @param sc : the scanner
-     */
+
+    @Override
     public void requestManager(Scanner sc, int choice){
         switch (choice){
-            case 1: requestManagerCase1(sc);
-            break;
-            case 2: requestManagerCase2(sc);
-            break;
-            case 3: requestManagerCase3(sc);
-            break;
-            case 4: requestManagerCase4(sc);
-            break;
-            case 5: LOGGER.info("Fin du programme!");
-            break;
+            case 1 -> requestManagerCase1(sc);
+            case 2 -> requestManagerCase2(sc);
+            case 3 -> requestManagerCase3(sc);
+            case 4 -> requestManagerCase4(sc);
+            case 5 -> LOGGER.info("Fin du programme!");
+            default -> {}
         }
     }
 
@@ -86,9 +81,7 @@ public class Presenter {
         menu();
     }
 
-    /**
-     * This method is used to encode a reservation.
-     */
+    @Override
     public void encodeReservation(Scanner sc) {
         try{
             String idRoom = view.consoleInput(sc, "Encoder l'identifiant de la salle : ");
@@ -121,9 +114,7 @@ public class Presenter {
         }
     }
 
-    /**
-     * This method asks the view to display the application's menubar.
-     */
+    @Override
     public void menu(){
         int choice;
         try (Scanner sc = new Scanner(System.in)) {
@@ -132,26 +123,18 @@ public class Presenter {
         }
     }
 
-    /**
-     * This method asks the view to display today's calendar.
-     */
+    @Override
     public void display(){
         view.displayGrid(formatter.formatGrid(date), date);
     }
 
 
-    /**
-     * This method sets the calendar date
-     * @param date : the date for which to display the calendar
-     */
+    @Override
     public void setDate(String date){
         this.date = date;
     }
 
-    /**
-     * This method is used to search for a reservation.
-     * @return : it returns the reservation if found, displays: no match found otherwise.
-     */
+    @Override
     public ReservationAndServiceDatas findReservation(Scanner sc) {
         try {
             LocalDate date = view.encodeDate(sc);
@@ -166,11 +149,7 @@ public class Presenter {
         return null;
     }
     
-    /**
-     * This method allows the user to enter a date, a room and a number
-     * of people in order to receive booking proposals.
-     * @return : Return the 5 best proposals.
-     */
+    @Override
     public List<Proposal> generetedProposal(Scanner sc) {
         try {
             LocalDate date = view.encodeDate(sc);

@@ -30,11 +30,6 @@ public class ReservationMapper implements IReservationDto {
         this.rooms = rooms;
     }
 
-    /**
-     * This method maps Event to ReservationDatas.
-     * @param reservationAndServices : the reservationAndServices to be mapped
-     * @return : an instance of ReservationDatas
-     */
     @Override
     public ReservationDatas reservationToReservationDto(ReservationAndServiceDatas reservationAndServices){
         Room findRoom = rooms.getById(reservationAndServices.reservation().idRoom());
