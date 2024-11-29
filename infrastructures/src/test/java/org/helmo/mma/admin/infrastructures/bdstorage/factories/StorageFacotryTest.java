@@ -29,9 +29,9 @@ class StorageFacotryTest {
     }
 
     @Test
-    void should_return_null_when_url_is_not_valid() throws NoConnexionException {
+    void should_throws_noconnexion_exception_when_url_is_not_valid() throws NoConnexionException {
         IStorageFactory factory = new StorageFacotry(null, null, null);
-        assertNull(factory.createSQLStorage());
+        assertThrows(NoConnexionException.class, factory::createSQLStorage);
     }
 
     @Test
