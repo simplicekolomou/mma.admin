@@ -42,7 +42,6 @@ public class CalendarManager {
             this.path = filePath;
             initCalendar();
         } else {
-            LOGGER.warn("argument requis dir manquant ou incorrect");
             throw new InvalidPathException("argument requis dir manquant ou incorrect");
         }
     }
@@ -102,10 +101,14 @@ public class CalendarManager {
     public void loadCalendar() {
         Path filePath = Path.of(path);
         try (var input = Files.newInputStream(filePath)) {
+            if(Files.size(filePath) == 0) {
+                initCalendar();
+                return;
+            }
             CalendarBuilder builder = new CalendarBuilder();
             calendar = builder.build(input);
         } catch (IOException | ParserException e) {
-            LOGGER.error("Erreur lors du chargement du calendrier!" + e.getMessage());
+            LOGGER.error("Erreur lors du chargement/parsing du fichier : " + e.getMessage());
         }
     }
 
