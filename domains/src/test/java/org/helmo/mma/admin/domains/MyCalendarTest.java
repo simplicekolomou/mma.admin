@@ -63,9 +63,9 @@ class MyCalendarTest {
 
     @Test
     void should_return_true_when_no_events_overlaps() {
-        when(repositoryMock.loadRoomReservationForADate(anyString(), any())).thenReturn(Collections.emptyList());
+        when(repositoryMock.loadRoomReservationForADate(room.idRoom(), date)).thenReturn(Collections.emptyList());
 
-        boolean isAvailable = calendar.isRoomsAvailable(room.idRoom(), date, slot);
+        boolean isAvailable = calendar.isRoomsAvailable(room.idRoom(), date, slot, Collections.emptyList());
 
         assertTrue(isAvailable);
     }
@@ -82,7 +82,7 @@ class MyCalendarTest {
                 .thenReturn(overlappingSlots);
 
         // Vérifier la disponibilité maintenant
-        boolean isAvailable = calendar.isRoomsAvailable(room.idRoom(), date, slot);
+        boolean isAvailable = calendar.isRoomsAvailable(room.idRoom(), date, slot, Collections.singletonList(reservation));
 
         assertFalse(isAvailable);
     }
@@ -105,12 +105,12 @@ class MyCalendarTest {
     }
 
     @Test
-    void should_true_when_no_event_for_room_and_date() {
+    void should_return_true_when_no_event_for_room_and_date() {
         // Aucune réservation pour cette salle et cette date
         when(repositoryMock.loadRoomReservationForADate(room.idRoom(), date)).thenReturn(new ArrayList<>());
 
         // La salle doit être disponible
-        boolean isAvailable = calendar.isRoomsAvailable(room.idRoom(), date, slot);
+        boolean isAvailable = calendar.isRoomsAvailable(room.idRoom(), date, slot, new ArrayList<>());
 
         assertTrue(isAvailable);
     }
@@ -129,7 +129,7 @@ class MyCalendarTest {
         when(repositoryMock.loadRoomReservationForADate(anyString(), any())).thenReturn(List.of(differentRoomEvent));
 
         // La salle doit être disponible car l'événement est dans une autre salle
-        boolean isAvailable = calendar.isRoomsAvailable(room.idRoom(), date, slot);
+        boolean isAvailable = calendar.isRoomsAvailable(room.idRoom(), date, slot, List.of(differentRoomEvent));
 
         assertTrue(isAvailable);
     }
@@ -151,7 +151,7 @@ class MyCalendarTest {
         when(workingDaySlotMock.generateSlots(slot.start(), slot.end())).thenReturn(List.of(slot));
 
         // La salle doit être disponible car les créneaux ne se chevauchent pas
-        boolean isAvailable = calendar.isRoomsAvailable(room.idRoom(), date, slot);
+        boolean isAvailable = calendar.isRoomsAvailable(room.idRoom(), date, slot, Collections.singletonList(nonOverlappingEvent));
 
         assertTrue(isAvailable);
     }

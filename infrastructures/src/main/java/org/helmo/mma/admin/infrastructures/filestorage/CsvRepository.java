@@ -50,25 +50,6 @@ public abstract class CsvRepository<T> implements UserAndRoomDao<T> {
         return elements;
     }
 
-    /*@Override
-    public T getById(String id) {
-        try(BufferedReader reader = Files.newBufferedReader(Paths.get(path))){
-            reader.readLine();
-            String line = reader.readLine();
-            while (line  != null){
-                T element = parseElement(line);
-                if (element.toString().contains(id)){
-                    return element;
-                }
-                line = reader.readLine();
-            }
-        } catch (IOException e) {
-            LOGGER.warn("Erreur de la lecture du fichier {csv}" + e.getMessage());
-            throw new RuntimeException("Erreur de lecture de fichier"+e.getMessage());
-        }
-        return null;
-    }*/
-
     /**
      * This abstract method parses elements into the concrete type.
      * @param element : the element to be parsed

@@ -45,7 +45,7 @@ public interface IView {
      * This method is used to encode a date.
      * @return : returns the date entered as a string.
      */
-    LocalDate encodeDate(Scanner sc);
+    LocalDate encodeDate(Scanner sc, String promptMessage);
 
     /**
      * This method is used to encode an valid a time
@@ -93,4 +93,10 @@ public interface IView {
      * @param services : the services to be displayed
      */
     void displayServices(StringBuilder services);
+
+    /**
+     * This method is used to display an error message
+     * @param message : the message to be displayed
+     */
+    void displayError(String message);
 }

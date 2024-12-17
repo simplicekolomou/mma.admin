@@ -92,13 +92,10 @@ public class View implements IView {
         return pattern.matcher(input).matches();
     }
     @Override
-    public LocalDate encodeDate(Scanner sc) {
-        String date;
-        System.out.println("Encoder la date (YYYY-MM-DD) : ");
-        date = sc.next();
+    public LocalDate encodeDate(Scanner sc, String promptMessage) {
+        String date = consoleInput(sc, promptMessage);
         while (date == null || isValidDate(date)) {
-            System.out.println("Encoder une date valide! (YYYY-MM-DD) : ");
-            date = sc.next();
+            date = consoleInput(sc, "Encoder une date valide! (YYYY-MM-DD) : ");
         }
         return LocalDate.parse(date);
     }
@@ -142,5 +139,10 @@ public class View implements IView {
     @Override
     public void displayServices(StringBuilder services) {
         System.out.println(services);
+    }
+
+    @Override
+    public void displayError(String message) {
+        System.out.println(message);
     }
 }

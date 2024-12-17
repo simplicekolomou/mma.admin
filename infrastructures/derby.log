@@ -1,10 +1,10 @@
 ----------------------------------------------------------------
-Fri Nov 29 16:50:31 GMT+01:00 2024:
-Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance a816c00e-0193-789d-d944-0000043f6050 
+Tue Dec 17 19:20:05 GMT+01:00 2024:
+Booting Derby version The Apache Software Foundation - Apache Derby - 10.16.1.1 - (1901046): instance a816c00e-0193-d5d9-4121-000004560b80 
 on database directory D:\2024-2025\AI\mma.admin\infrastructures\src\test\resources\dbtest with class loader jdk.internal.loader.ClassLoaders$AppClassLoader@5a07e868 
 Loaded from file:/C:/Users/simpl/scoop/apps/gradle/current/.gradle/caches/modules-2/files-2.1/org.apache.derby/derby/10.16.1.1/f9ca2054b3e33ec3f3f19df4a7490352d82de54a/derby-10.16.1.1.jar
 java.vendor=Oracle Corporation
-java.runtime.version=21.0.3+7-LTS-152
+java.runtime.version=21.0.2+13-58
 user.dir=D:\2024-2025\AI\mma.admin\infrastructures
 os.name=Windows 11
 os.arch=amd64

@@ -2,6 +2,7 @@ package org.helmo.mma.admin.domains.ports;
 
 import org.helmo.mma.admin.domains.ReservationAndServiceDatas;
 import org.helmo.mma.admin.domains.Slot;
+import org.helmo.mma.admin.domains.entities.Reservation;
 import org.helmo.mma.admin.domains.entities.Room;
 
 import java.time.LocalDate;
@@ -47,5 +48,14 @@ public interface IMyCalendar {
      * @param slot : the specific slot
      * @return : return true if the room is available false otherwise.
      */
-    boolean isRoomsAvailable(String idRoom, LocalDate date, Slot slot);
+    boolean isRoomsAvailable(String idRoom, LocalDate date, Slot slot, List<Reservation> reservations);
+
+    /**
+     * This method loads all reservations for a given room and date.
+     * @param rooms : the list of rooms
+     * @param date : the date
+     * @return : returns a map containing all reservations for the rooms
+     * passed as argument.
+     */
+    Map<String, List<Reservation>> loadReservationByRoom(List<Room> rooms, LocalDate date);
 }

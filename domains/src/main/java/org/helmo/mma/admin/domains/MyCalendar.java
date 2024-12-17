@@ -34,10 +34,14 @@ public class MyCalendar implements IMyCalendar {
     public Map<String, Map<Slot, Boolean>> buildCalendar(LocalDate date, List<Room> rooms) {
         Map<String, Map<Slot, Boolean>> calendar = new HashMap<>();
         List<Slot> slots = workingDaySlot.generateSlots();
+
+        // Charger toutes les réservations une seule fois
+        Map<String, List<Reservation>> reservationsByRoom = loadReservationByRoom(rooms, date);
+
         for (Room room : rooms) {
             Map<Slot, Boolean> availabilities = new HashMap<>();
             for (Slot slot:slots){
-                availabilities.put(slot, isRoomsAvailable(room.idRoom(), date, slot));
+                availabilities.put(slot, isRoomsAvailable(room.idRoom(), date, slot, reservationsByRoom.get(room.idRoom())));
             }
             calendar.put(room.idRoom(), availabilities);
         }
@@ -45,8 +49,17 @@ public class MyCalendar implements IMyCalendar {
     }
 
     @Override
-    public boolean isRoomsAvailable(String idRoom, LocalDate date, Slot slot) {
-        List<Reservation> reservations = repository.loadRoomReservationForADate(idRoom, date);
+    public Map<String, List<Reservation>> loadReservationByRoom(List<Room> rooms, LocalDate date) {
+        // Charger toutes les réservations une seule fois
+        Map<String, List<Reservation>> reservationsByRoom = new HashMap<>();
+        for (Room room : rooms) {
+            reservationsByRoom.put(room.idRoom(), repository.loadRoomReservationForADate(room.idRoom(), date));
+        }
+        return reservationsByRoom;
+    }
+
+    @Override
+    public boolean isRoomsAvailable(String idRoom, LocalDate date, Slot slot, List<Reservation> reservations) {
         for (Reservation reservation : reservations) {
             // Vérifier si l'événement est à la même date et dans la même salle
             if (reservation.date().equals(date) && reservation.idRoom().equals(idRoom)) {

@@ -80,7 +80,7 @@ class PresenterTest {
         // Configurer les mocks pour retourner les valeurs attendues
         StringBuilder builder = new StringBuilder("grid");
         when(formatter.formatGrid("2024-11-03")).thenReturn(builder);
-        when(view.encodeDate(any())).thenReturn(LocalDate.of(2024, 11, 3));
+        when(view.encodeDate(any(), any())).thenReturn(LocalDate.of(2024, 11, 3));
 
         // Initialiser le Scanner avec les entrées simulées
         Scanner scanner = new Scanner(System.in);
@@ -105,7 +105,7 @@ class PresenterTest {
         Reservation reservation = new Reservation("R001", "A12345", LocalDate.of(2024, 11, 3), new Slot(LocalTime.of(10, 0), LocalTime.of(11, 0)), "Réunion", 5);
         List<ServiceDatas> serviceDatas = Collections.emptyList();
         ReservationAndServiceDatas reservationAndServiceDatas = new ReservationAndServiceDatas(reservation, serviceDatas);
-        when(view.encodeDate(scanner)).thenReturn(LocalDate.of(2024, 11, 3));
+        when(view.encodeDate(scanner, "Encoder la date (YYYY-MM-DD) : ")).thenReturn(LocalDate.of(2024, 11, 3));
         when(services.calendar()).thenReturn(calendar);
         when(services.reservationMapper()).thenReturn(eventMapper);
         when(presenter.findReservation(scanner)).thenReturn(reservationAndServiceDatas);
@@ -138,6 +138,7 @@ class PresenterTest {
         // Configurer les mocks pour le processus de réservation
         when(view.consoleInput(scanner, "Encoder l'identifiant de la salle : ")).thenReturn("R001");
         when(view.consoleInput(scanner, "Encoder votre matricule : ")).thenReturn("A12345");
+        when(view.encodeDate(scanner, "Encoder la date (YYYY-MM-DD) : ")).thenReturn(LocalDate.now());
         when(view.consoleValidTime(scanner, "Encoder l'heure de debut (HH:MM) : ")).thenReturn(LocalTime.of(10, 0));
         when(view.consoleValidTime(scanner, "Encoder l'heure de fin (HH:MM) : ")).thenReturn(LocalTime.of(11, 0));
         when(view.consoleInput(scanner, "Encoder la description de la reservation : ")).thenReturn("Réunion");
@@ -168,7 +169,7 @@ class PresenterTest {
         Scanner scanner = new Scanner(System.in);
         Reservation reservation = new Reservation("R001", "A12345", LocalDate.now(), new Slot(LocalTime.of(10, 0), LocalTime.of(11, 0)), "Réunion", 5);
         ReservationAndServiceDatas reservationAndServiceDatas = new ReservationAndServiceDatas(reservation, Collections.emptyList());
-        when(view.encodeDate(scanner)).thenReturn(LocalDate.of(2024, 11, 3));
+        when(view.encodeDate(scanner, "Encoder la date (YYYY-MM-DD) : ")).thenReturn(LocalDate.of(2024, 11, 3));
         when(services.calendar()).thenReturn(calendar);
         when(services.calendar().searchReservation(any(), any(), any())).thenReturn(reservationAndServiceDatas);
         when(services.reservationMapper()).thenReturn(eventMapper);
@@ -186,7 +187,7 @@ class PresenterTest {
                 """;
         System.setIn(new ByteArrayInputStream(simulatedInput.getBytes()));
         Scanner scanner = new Scanner(System.in);
-        when(view.encodeDate(scanner)).thenReturn(LocalDate.of(2024, 11, 3));
+        when(view.encodeDate(scanner, "Encoder la date (YYYY-MM-DD) : ")).thenReturn(LocalDate.of(2024, 11, 3));
         when(services.calendar()).thenReturn(calendar);
         when(services.reservationMapper()).thenReturn(eventMapper);
         ReservationAndServiceDatas result = presenter.findReservation(scanner);
@@ -249,7 +250,7 @@ class PresenterTest {
         Scanner scanner = new Scanner(System.in);
         // Configurer le mock pour renvoyer le résultat attendu
         when(services.proposalGenerator()).thenReturn(proposals);
-        when(view.encodeDate(scanner)).thenReturn(LocalDate.of(2024, 11, 3));
+        when(view.encodeDate(scanner, "Encoder la date (YYYY-MM-DD) : ")).thenReturn(LocalDate.of(2024, 11, 3));
         when(view.consoleValidInt(scanner, "Encoder le nombre de personnes : ")).thenReturn(5);
         when(view.promptDuration(scanner)).thenReturn(Duration.ofHours(2));
         when(services.proposalGenerator().generateProposals(5, LocalDate.of(2024, 11, 3), Duration.ofHours(2))).thenReturn(expectedProposals);
@@ -271,7 +272,7 @@ class PresenterTest {
         Scanner scanner = new Scanner(System.in);
         List<Proposal> expectedProposals = List.of(new Proposal("R001", LocalDate.of(2024, 11, 3), new Slot(LocalTime.of(10, 0), LocalTime.of(12, 0)), 5));
         when(services.proposalGenerator()).thenReturn(proposals);
-        when(view.encodeDate(scanner)).thenReturn(LocalDate.of(2024, 11, 3));
+        when(view.encodeDate(scanner, "Encoder la date (YYYY-MM-DD) : ")).thenReturn(LocalDate.of(2024, 11, 3));
         when(view.consoleValidInt(scanner, "Encoder le nombre de personnes : ")).thenReturn(5);
         when(view.promptDuration(scanner)).thenReturn(Duration.ofHours(2));
         when(services.proposalGenerator().generateProposals(5, LocalDate.of(2024, 11, 3), Duration.ofHours(2))).thenReturn(expectedProposals);

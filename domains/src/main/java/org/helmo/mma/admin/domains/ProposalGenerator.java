@@ -74,7 +74,7 @@ public class ProposalGenerator {
     private List<Slot> findAvailableSlotsAtDate(String idRoom, LocalDate checkDate) {
         List<Slot> availableSlots = new ArrayList<>();
         for (Slot slot : workingDaySlot.generateSlots()) {
-            if (calendar.isRoomsAvailable(idRoom, checkDate, slot)) {
+            if (calendar.isRoomsAvailable(idRoom, checkDate, slot, calendar.loadReservationByRoom(rooms.getAll(), checkDate).get(idRoom))) {
                 availableSlots.add(slot);
             }
         }

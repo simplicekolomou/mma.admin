@@ -15,6 +15,7 @@ import java.time.LocalTime;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -71,11 +72,10 @@ class ProposalGeneratorTest {
         Slot slot1 = new Slot(LocalTime.of(9, 0), LocalTime.of(9, 30));
         Slot slot2 = new Slot(LocalTime.of(9, 30), LocalTime.of(10, 0));
         when(workingDaySlotMock.generateSlots()).thenReturn(Arrays.asList(slot1, slot2));
-
+        when(calendarMock.loadReservationByRoom(List.of(room1, room2), requestedDate)).thenReturn(Collections.emptyMap());
         // Mocks pour la disponibilité des créneaux
-        when(calendarMock.isRoomsAvailable(room1.idRoom(), requestedDate, slot1)).thenReturn(true);
-        when(calendarMock.isRoomsAvailable(room1.idRoom(), requestedDate, slot2)).thenReturn(true);
-
+        when(calendarMock.isRoomsAvailable(room1.idRoom(), requestedDate, slot1, calendarMock.loadReservationByRoom(List.of(room1, room2), requestedDate).get(room1.idRoom()))).thenReturn(true);
+        when(calendarMock.isRoomsAvailable(room1.idRoom(), requestedDate, slot2, calendarMock.loadReservationByRoom(List.of(room1, room2), requestedDate).get(room1.idRoom()))).thenReturn(true);
         // Appel de la méthode à tester
         List<Proposal> proposals = generator.generateProposals(5, requestedDate, Duration.ofMinutes(60));
 
@@ -101,10 +101,9 @@ class ProposalGeneratorTest {
         when(workingDaySlotMock.generateSlots()).thenReturn(Arrays.asList(slot1, slot2, slot3));
 
         // Mock de la disponibilité des salles
-        when(calendarMock.isRoomsAvailable(room1.idRoom(), requestedDate, slot1)).thenReturn(true);
-        when(calendarMock.isRoomsAvailable(room1.idRoom(), requestedDate, slot2)).thenReturn(true);
-        when(calendarMock.isRoomsAvailable(room1.idRoom(), requestedDate, slot3)).thenReturn(true);
-
+        when(calendarMock.isRoomsAvailable(room1.idRoom(), requestedDate, slot1, calendarMock.loadReservationByRoom(List.of(room1, room2), requestedDate).get(room1.idRoom()))).thenReturn(true);
+        when(calendarMock.isRoomsAvailable(room1.idRoom(), requestedDate, slot2, calendarMock.loadReservationByRoom(List.of(room1, room2), requestedDate).get(room1.idRoom()))).thenReturn(true);
+        when(calendarMock.isRoomsAvailable(room1.idRoom(), requestedDate, slot3, calendarMock.loadReservationByRoom(List.of(room1, room2), requestedDate).get(room1.idRoom()))).thenReturn(true);
         // Génération des propositions
         List<Proposal> proposals = generator.generateProposals(5, requestedDate, Duration.ofMinutes(60));
 

@@ -69,8 +69,8 @@ public class ReservationService implements ICalendarRepository {
             return storage.getReservationDao().loadRoomReservationForADate(idRoom, date);
         } catch (ResourceNotAvailableException | SQLException e) {
             LOGGER.error("Erreur lors du chargement des réservations de la salle pour cette date donnée: " + e.getMessage());
+            return new ArrayList<>();
         }
-        return new ArrayList<>();
     }
     @Override
     public ReservationAndServiceDatas getReservationAndServices(LocalDate date, String idRoom, LocalTime startTime) {

@@ -107,7 +107,7 @@ public class ReservationsDaoImp implements ReservationDao {
             Reservation reservation = new Reservation(resultSet.getString("id_room"), resultSet.getString("matricule"),
                     resultSet.getDate("date_start").toLocalDate(), new Slot(resultSet.getTime("start_time").toLocalTime(), resultSet.getTime("end_time").toLocalTime()), resultSet.getString("description"), resultSet.getInt("number_of_people"));
             return new ReservationAndServiceDatas(reservation, services);
-        }catch (ResourceNotAvailableException e) {
+        }catch (Exception e) {
             throw new ResourceNotAvailableException(e.getMessage());
         }
     }

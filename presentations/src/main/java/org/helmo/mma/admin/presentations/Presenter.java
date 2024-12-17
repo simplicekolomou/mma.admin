@@ -63,7 +63,7 @@ public class Presenter implements IPresenter {
     }
 
     private void requestManagerCase1(Scanner sc) {
-        String date = view.encodeDate(sc).toString();
+        String date = view.encodeDate(sc, "Encoder la date (YYYY-MM-DD) : ").toString();
         StringBuilder grid = formatter.formatGrid(date);
         view.displayGrid(grid, date);
         menu();
@@ -76,7 +76,7 @@ public class Presenter implements IPresenter {
             StringBuilder formattedReservation = formatter.formatReservation(reservationDatas);
             view.displayEvent(formattedReservation);
         }else {
-            LOGGER.info("Aucune correspondance trouvée!");
+            logandDisplayError("Aucune correspondance trouvée!");
         }
         menu();
     }
@@ -86,18 +86,23 @@ public class Presenter implements IPresenter {
         try{
             String idRoom = view.consoleInput(sc, "Encoder l'identifiant de la salle : ");
             String matricule = view.consoleInput(sc, "Encoder votre matricule : ");
+            String reservationDate = view.encodeDate(sc, "Encoder la date (YYYY-MM-DD) : ").toString();
             LocalTime startTime = view.consoleValidTime(sc, "Encoder l'heure de debut (HH:MM) : ");
             LocalTime endTime = view.consoleValidTime(sc, "Encoder l'heure de fin (HH:MM) : ");
             String description = view.consoleInput(sc, "Encoder la description de la reservation : ");
             int nbrePerson = view.consoleValidInt(sc, "Encoder le nombre de personnes : ");
             view.displayServices(formatter.formatedService(services.proposalServices().getAllServices()));
             Set<Integer> selectedServices = view.selectServices(sc);
-            Reservation reservation = new Reservation(idRoom, matricule, LocalDate.parse(date),
-                    new Slot(startTime, endTime), description, nbrePerson);
-            processReservation(reservation, date, selectedServices);
+            Reservation reservation = new Reservation(idRoom, matricule, LocalDate.parse(reservationDate), new Slot(startTime, endTime), description, nbrePerson);
+            processReservation(reservation, reservationDate, selectedServices);
         }catch (IOException e){
-            LOGGER.error("Erreur de saisie : ", e);
+            logandDisplayError("Erreur de saisie : ");
         }
+    }
+
+    private void logandDisplayError(String message){
+        LOGGER.error(message);
+        view.displayError(message);
     }
 
     private void processReservation(Reservation reservation, String date, Set<Integer> selectedServices) {
@@ -107,10 +112,10 @@ public class Presenter implements IPresenter {
                 formatter.formatGrid(date);
                 view.displayGrid(formatter.formatGrid(date), reservation.date().toString());
             } else {
-                LOGGER.error("La reservation est invalide!");
+                logandDisplayError("La reservation est invalide!");
             }
         } catch (NotFoundUserException | NotFoundRoomException | OutOfCapacityException | OccupiedException e) {
-            LOGGER.error(e.getMessage());
+            logandDisplayError(e.getMessage());
         }
     }
 
@@ -137,14 +142,12 @@ public class Presenter implements IPresenter {
     @Override
     public ReservationAndServiceDatas findReservation(Scanner sc) {
         try {
-            LocalDate date = view.encodeDate(sc);
-            sc.nextLine();
+            LocalDate date = view.encodeDate(sc, "Encoder la date (YYYY-MM-DD) : ");
             LocalTime startTime = view.consoleValidTime(sc, "Encoder l'heure de début (HH:MM) : ");
-
             String idRoom = view.consoleInput(sc, "Encoder l'id de la salle : ");
             return services.calendar().searchReservation(formatter.formatedDate(date.toString()), idRoom, startTime);
         } catch (IOException e) {
-            LOGGER.error("Erreur de saisie : ", e);
+            logandDisplayError("Erreur de saisie : ");
         }
         return null;
     }
@@ -152,14 +155,14 @@ public class Presenter implements IPresenter {
     @Override
     public List<Proposal> generetedProposal(Scanner sc) {
         try {
-            LocalDate date = view.encodeDate(sc);
+            LocalDate date = view.encodeDate(sc, "Encoder la date (YYYY-MM-DD) : ");
             int nbPerson = view.consoleValidInt(sc, "Encoder le nombre de personnes : ");
             Duration duration = view.promptDuration(sc);
 
             return services.proposalGenerator().generateProposals(nbPerson, date, duration);
 
         } catch (IOException e) {
-            LOGGER.error("Erreur de saisie : Vous devez saisir un entier.", e);
+            logandDisplayError("Erreur de saisie : Vous devez saisir un entier." + e);
         }
         return new ArrayList<>();
     }
